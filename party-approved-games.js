@@ -389,7 +389,7 @@ dockGame.update=function(s,dt){if(s.resolved)return;s.obstacleTime+=dt;for(const
 dockGame.timeout=s=>{if(s.resolved)return;s.resolved=true;s.vx=s.vy=0;score=dockAccuracy(s);end('TIME UP')};
 dockGame.draw=function(s){dockDraw(s);for(const o of s.obstacles)rock(o.x,o.y,o.r,time*.3);ctx.save();ctx.globalAlpha=.65;dockShape(294,166,'#83ffbe');ctx.restore();dockShape(s.x,s.y,'#e1e8e9');mob(s.x,s.y,26);rect(100,397,270,35,'#14213e');text(s.locked?`接続完了 ${Math.round(score)}点`:'輪郭を合わせ、着陸！で確定',235,416,12,'#d1ffe3')};dockGame.summary=s=>`船型の位置一致 ${Math.round(score)}点 / 中心誤差 ${Math.hypot(s.x-294,s.y-166).toFixed(1)}px`;
 
-function cargoWave(t){return{x:Math.sin(t*2.1)*26,y:Math.sin(t*2.7)*13.5}}
+function cargoWave(t){return{x:Math.sin(t*2.1)*24,y:Math.sin(t*2.7)*12.5}}
 const cargoGame=gameById('pendulum_cargo'),cargoInit=cargoGame.init,cargoDraw=cargoGame.draw;
 cargoGame.init=()=>({...cargoInit(),seaTime:0});
 cargoScore=function(s,p){const {left,right}=cargoFootprint(s,p),wave=cargoWave(s.seaTime);return 100*clamp((Math.min(right,337+wave.x)-Math.max(left,230+wave.x))/(right-left))};
