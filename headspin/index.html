@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#221c2c"><title>デンデンのヘッドスピン｜MOB PARTY</title><link rel="stylesheet" href="./style.css?v=record1"></head>
+<body><main class="cabinet">
+<header><div><p class="eyebrow">MOB PARTY <span>／</span> BREAK BATTLE</p><h1>デンデンの<br class="compact">ヘッドスピン</h1></div><div class="record"><span>自己ベスト</span><strong id="best">―</strong></div></header>
+<div class="layout">
+<section class="stage" id="stage" aria-label="デンデンのグラフィティーが描かれたダンスステージ">
+<div class="stage-board"><span>ROUND 01</span><strong><b id="rotations">0</b> <small>周</small></strong></div>
+<div class="lighting" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div>
+<div class="crowd" aria-hidden="true"></div>
+<div class="spin-orbit" aria-hidden="true"></div>
+<div class="figure" id="figure"><img id="idle" src="./assets/denden-idle.png" width="515" height="520" alt="モブデンデン"><div id="sprite" aria-hidden="true"></div><div id="toprock" aria-hidden="true"></div><img id="finish-pose" width="400" height="400" alt="" aria-hidden="true"></div>
+<div class="battle-result" id="battle-result" aria-hidden="true"><div class="result-beams"></div><div class="result-stamp" id="result-stamp"></div><div class="crackers" id="crackers"></div></div>
+<div class="stage-strip" id="stage-label">TURN THE FLOOR</div>
+</section>
+<section id="result-card" class="result-card" role="status" aria-live="polite" aria-atomic="true" hidden></section>
+<section class="controls" aria-label="タイミング操作">
+<div class="instructions"><b>中央を３回、狙え！</b><p>１本ずつ加速。白い芯を細い金色の帯に止めよう。３本とも決めると <strong>100周・100点</strong>。</p></div>
+<div class="gauges" id="gauges"></div>
+<div class="callout"><div class="status" id="status" aria-live="polite">スタートで１本目が動き始めます。</div></div>
+<button class="action" id="action" type="button">スタート <span aria-hidden="true">→</span></button>
+<p class="keyhint">タップ または <kbd>Space</kbd></p>
+</section>
+</div>
+</main><script type="module" src="./game.mjs?v=record1"></script></body></html>
