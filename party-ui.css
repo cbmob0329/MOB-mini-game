@@ -560,3 +560,15 @@ html body #screen :is(input,textarea,select,[contenteditable]:not([contenteditab
 #screen .shared-character-select .party-spotlight small{color:#d2e9ee}
 #screen .shared-character-select #partyConfirm{background:#b9edf0;color:#163848;border:1px solid #8dbfc4;border-radius:12px;min-height:48px}
 @media(min-width:760px){.mode-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Home cast: keep two complete silhouettes. */
+#screen .party-title .party-cast {
+  column-gap: clamp(14px, 4.4vw, 23px);
+  align-items: flex-end;
+}
+#screen .party-title .party-cast img.party-red,
+#screen .party-title .party-cast img.party-blue {
+  margin-inline: 0;
+  flex: 0 0 auto;
+  transform: none;
+}

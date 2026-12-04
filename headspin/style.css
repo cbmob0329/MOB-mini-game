@@ -102,3 +102,42 @@
 @media(max-height:520px) and (orientation:landscape){.result-card{min-height:72px;padding:6px 9px}.record-value strong{font-size:clamp(2rem,8vw,3.5rem)}}
 @media(max-width:534px){.result-stamp{top:8px;right:8px}}
 @media(prefers-reduced-motion:reduce){.result-card,.result-card:before{animation:none!important}}
+
+/* Compact embedded cabinet: keep the original dancers and stage artwork prominent. */
+.embedded .cabinet{width:min(100%,900px);padding:4px 5px 7px;}
+.embedded header{margin:0 0 4px;padding:0 4px;}
+.embedded h1{font-size:clamp(16px,4vw,23px);margin:1px 0;}
+.embedded .layout{gap:6px;}
+.embedded .stage{aspect-ratio:1.53;font-size:.9rem;}
+.embedded .figure{width:min(52%,220px);}
+.embedded .controls{padding:6px 8px;}
+.embedded .instructions p{margin:3px 0 5px;font-size:.82rem;line-height:1.3;}
+.embedded .action{min-height:44px;}
+.embedded .stage-board{box-shadow:0 0 0 1px #2f2048,0 0 14px #eeb68c30;}
+@media(orientation:landscape) and (max-height:540px){
+ .embedded .cabinet{display:block;padding:3px 4px;}
+ .embedded .layout{grid-template-columns:minmax(0,1.42fr) minmax(190px,1fr);grid-template-areas:"floor input" "score input";align-items:start;}
+ .embedded .stage{grid-area:floor;width:100%;aspect-ratio:1.65;min-height:0;max-height:calc(100dvh - 40px);}
+ .embedded .figure{width:min(47%,calc(48dvh + 24px),205px);}
+ .embedded .controls{grid-area:input;min-width:0;}
+ .embedded .result-card{grid-area:score;min-height:60px;}
+ .embedded .layout:has(.result-card:not([hidden])) .stage{max-height:calc(100dvh - 115px);}
+}
+
+/* The iframe owns one viewport. Reserve the required controls first and spend the remainder on art. */
+@media (orientation:portrait){
+ .embedded .cabinet{height:100dvh;min-height:0;max-height:100dvh;padding:3px 5px 7px;overflow:hidden;}
+ .embedded header{flex:none;white-space:nowrap;}
+ .embedded .layout{flex:1 1 0;min-height:0;grid-template:"floor" minmax(0,1fr) "score" auto "input" auto / minmax(0,1fr);gap:4px;}
+ .embedded .stage{grid-area:floor;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;container-type:size;}
+ .embedded .figure{width:min(55%,79cqh,230px);}
+ .embedded .controls{grid-area:input;padding:4px 7px;}
+ .embedded .instructions b{font-size:.96rem;line-height:1.22;}
+ .embedded .instructions p{font-size:.76rem;line-height:1.26;margin:1px 0 3px;}
+ .embedded .gauges{gap:3px;}
+ .embedded .gauge{padding:2px 4px 4px;}
+ .embedded .status{font-size:.69rem;line-height:1.23;margin:2px 0;}
+ .embedded .action{min-height:44px;}
+ .embedded .result-card{grid-area:score;min-height:62px;padding:4px 6px 7px;}
+ .embedded .record-value strong{font-size:clamp(1.9rem,10vw,3.15rem);}
+}

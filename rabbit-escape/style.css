@@ -5,3 +5,23 @@
 .shell{width:min(100% - 28px,670px)}.mark{color:#f9a9b3;white-space:nowrap}.viewport{overflow:hidden}canvas{aspect-ratio:520/375;object-fit:contain;background:#241b38}.buttons{display:flex;align-items:stretch;justify-content:center;gap:9px;width:min(100%,530px);margin:auto}.buttons button{margin:0}.buttons button#go{flex:1}.buttons button#sound{width:68px;flex:none;background:#493556;color:#ffe8c3;border-color:#8f698b;box-shadow:0 4px #201934;font-size:.74rem}.controls button:disabled{opacity:.5}.live{font-size:clamp(.8rem,3vw,1.15rem);bottom:3%;color:#97f3d3}.live.miss{color:#ff9aaa}.overlay b{color:#ffe5b4}footer a{color:#ead5f7}.screen[data-playing=true],.screen[data-playing=true] canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(max-width:450px){.shell{width:calc(100% - 18px)}canvas{aspect-ratio:520/375}}
 @media(max-height:500px) and (orientation:landscape){.shell{width:min(100% - 18px,710px)}canvas{height:min(57dvh,350px);max-height:none;aspect-ratio:auto}.viewport{background:#241b38}.controls button{min-height:44px}h1{font-size:1rem;margin:0 0 .2rem}.eyebrow,.tip,footer{display:none}.hud{height:32px}.shell{padding:3px 0}}
+
+/* The dancer and runway stay large; avoid squeezing a 520x375 frame in landscape. */
+.embedded .shell{padding:2px 3px 5px;}
+.embedded .intro,.embedded #intro{background:linear-gradient(112deg,#261b39e0,#34234ba8 68%,#251c37cf);}
+.embedded #intro b{font-size:clamp(1.45rem,5.7vw,2.5rem);}
+.embedded #intro p{font-size:clamp(.8rem,3vw,.98rem);padding:0 4px;line-height:1.42;}
+.embedded .hud{border-bottom:1px solid #eeb1a9a6;}
+.embedded .controls #go{min-height:44px;}
+.embedded .overlay .tag{box-shadow:0 2px #783759,0 0 14px #ffb38a45;}
+@media(orientation:landscape) and (max-height:500px){
+ .embedded .shell{width:min(100%,800px);}
+ .embedded .screen{display:grid;grid-template:"world stats" auto "world controls" 1fr / minmax(0,1fr) clamp(137px,27vw,213px);align-items:center;}
+ .embedded .hud{grid-area:stats;padding:4px;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;min-height:42px;}
+ .embedded .hud>div{display:grid;justify-items:center;align-content:center;gap:1px;justify-content:center;}
+ .embedded .viewport{grid-area:world;display:grid;place-items:center;}
+ .embedded .viewport canvas{width:100%;height:min(72dvh,350px);max-height:none;aspect-ratio:520/375;object-fit:contain;}
+ .embedded .controls{grid-area:controls;align-self:start;}
+ .embedded .buttons{flex-wrap:wrap;gap:6px;}
+ .embedded .buttons button#go{flex:1 0 100%;}.embedded .buttons button#sound{flex:1 0 100%;}
+}

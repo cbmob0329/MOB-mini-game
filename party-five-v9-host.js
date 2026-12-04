@@ -7,6 +7,8 @@ const entries=Object.freeze([
  [182,304,'halfFeastV9Mob',201,'ごちそうを半分こ','皿の外から外へスワイプ。3皿を同じ大きさに切り分ける。'],
 ].map(([no,legacy,key,sourceId,title,sub])=>Object.freeze({no,legacy,key,sourceId,title,sub,fiveV9:true})));
 const WIDTH=480,HEIGHT=600,STEP=.02;
+const PLAY_GUIDES=Object.freeze({"chargeJumpV9Mob":["押す → 溜める → 離す","デンデンを長押しして、離すとジャンプ。着地点の中央を狙おう。","足場を外して落下すると終了。10秒で5回着地。"],"clockworkV9Mob":["振り子が中央でタップ","振り子が緑の帯の真ん中に来たら画面をタップ。Spaceキーでも操作できます。","10秒で歯車を5回かみ合わせる。"],"halfFeastV9Mob":["皿の外から外へ、一筆","ごちそうを同じ大きさに切り分けるよう、皿の外から外へスワイプ。","10秒で3皿。中央に近いほど高得点。"]});
+
 const points=v=>Math.max(0,Math.min(100,Math.round(Number.isFinite(Number(v))?Number(v):0)));
 const entry=key=>entries.find(d=>d.key===key);
 const seed=()=>((Date.now()+ ++serial)>>>0);
@@ -26,7 +28,8 @@ function run(api){
  const listener=new AbortController(),signal=listener.signal;
  const view=document.createElement('section');view.className='season-shell five-v9-shell';
  view.dataset.fiveGame=def.key;view.dataset.phase='ready';
- view.innerHTML=`<header><small>MOB PARTY GAMES · G${def.no} <span>${esc(player.name)}</span></small><h2>${esc(def.title)}</h2></header><div class="season-hud"><strong data-time aria-label="残り時間">10.0秒</strong><button type="button" data-pause disabled>一時停止</button></div><div class="season-world five-v9-world"><canvas width="480" height="600" aria-label="${esc(def.title)}の操作盤"></canvas></div><p data-five-help>${esc(def.sub)}</p>`;
+ const guide=PLAY_GUIDES[def.key];
+ view.innerHTML=`<header><div><small>MOB PARTY GAMES${def.catalogNo ? ' · G'+def.catalogNo : ''}</small><h2>${esc(def.title)}</h2></div><div class="five-v9-hud"><strong data-time aria-label="残り時間">10.0秒</strong><button type="button" data-pause disabled>一時停止</button></div></header><div class="season-world five-v9-world"><canvas width="480" height="600" aria-label="${esc(def.title)}の操作盤"></canvas></div><aside data-five-help><b>${esc(guide[0])}</b><p>${esc(guide[1])}</p><small>${esc(guide[2])}</small></aside>`;
  screen.replaceChildren(view);
  const canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d'),stage=view.querySelector('.five-v9-world'),timer=view.querySelector('[data-time]'),pauseButton=view.querySelector('[data-pause]');
  if(!ctx)throw Error('ゲーム画面を準備できませんでした。');
@@ -35,7 +38,7 @@ function run(api){
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)');
  const normalize=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*WIDTH/r.width,y:(e.clientY-r.top)*HEIGHT/r.height};};
  const live=()=>!disposed&&active&&!paused&&!state.done&&valid()&&!document.hidden;
- const draw=()=>{if(!disposed&&valid()){lab.paint(ctx,lab.frame(state,HEIGHT),actor.naturalWidth?actor:originalActor||actor);timer.textContent=Math.max(0,10-state.t).toFixed(1)+'秒';}};
+ const draw=()=>{if(!disposed&&valid()){lab.paint(ctx,lab.frame(state,HEIGHT),actor.naturalWidth?actor:originalActor||actor);const lit=state.flash>0&&active&&!paused?'on':'off';if(stage.dataset.hit!==lit)stage.dataset.hit=lit;timer.textContent=Math.max(0,10-state.t).toFixed(1)+'秒';}};
  function fit(){
   if(disposed)return;
   const box=stage.getBoundingClientRect(),scale=Math.max(.01,Math.min(box.width/WIDTH,box.height/HEIGHT));

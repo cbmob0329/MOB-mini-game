@@ -488,6 +488,8 @@ for(const g of GAMES)if(OCTOBER_SUBS[g.key])g.sub=OCTOBER_SUBS[g.key];
 function isRetiredGameIndex(i){return !!GAMES[i]&&RETIRED_GAME_KEYS.has(GAMES[i].key)}
 function activeGameIndices(){return GAMES.map((_,i)=>i).filter(i=>!isRetiredGameIndex(i))}
 function activeGameCount(){return activeGameIndices().length}
+// The visible number is independent of original game IDs and save/mode indexes.
+activeGameIndices().forEach((i,position)=>Object.defineProperty(GAMES[i],"catalogNo",{value:position+1}));
 
 function legacyGameIndex(gameIndex){
   const g=GAMES[gameIndex];
@@ -771,7 +773,7 @@ function renderFreePlaySelect(){
 
     <section class="panel">
       <div class="free-game-grid">
-        ${freeIndices.map(i=>{const g=GAMES[i];return `<button class="free-game-card" data-free-game="${i}" type="button"><span>GAME ${g.no}</span><b>${g.title}</b><small>${g.sub}</small></button>`}).join("")}
+        ${freeIndices.map(i=>{const g=GAMES[i];return `<button class="free-game-card" data-free-game="${i}" type="button"><span>GAME ${g.catalogNo}</span><b>${g.title}</b><small>${g.sub}</small></button>`}).join("")}
       </div>
     </section>
   `;
@@ -811,7 +813,7 @@ function renderGameGuide(){
     <div class="game-guide-list-v119">
       ${activeGameIndices().map(i=>{const g=GAMES[i];return `
         <section class="game-guide-card-v119">
-          <div class="game-guide-no-v119">${g.no}</div>
+          <div class="game-guide-no-v119">${g.catalogNo}</div>
           <div>
             <h3>${g.title}</h3>
             <p>${g.sub}</p>
@@ -2800,7 +2802,7 @@ function renderPlayStyleSelect(){
     <section class="panel flat">
       <h3>${activeGameCount()} MINI GAMES</h3>
       <div class="compact-game-grid">
-        ${activeGameIndices().map(i=>{const g=GAMES[i];return `<div><b>${g.no}</b><span>${g.title}</span></div>`}).join("")}
+        ${activeGameIndices().map(i=>{const g=GAMES[i];return `<div><b>${g.catalogNo}</b><span>${g.title}</span></div>`}).join("")}
       </div>
     </section>
   `;
@@ -2846,7 +2848,7 @@ function renderCustomPicker(){
     <section class="panel">
       <h3>追加するゲーム</h3>
       <div class="custom-game-grid">
-        ${activeGameIndices().map(i=>{const g=GAMES[i],ok=isGameEligibleForCurrentMode(i);return `<button class="custom-game-add ${ok?'':'tag-locked-v152'}" data-add-game="${i}" type="button" ${ok?'':'disabled'}><span>GAME ${g.no}</span><b>${g.title}</b><small>${ok?g.sub:gameEligibilityReason(i)}</small></button>`}).join("")}
+        ${activeGameIndices().map(i=>{const g=GAMES[i],ok=isGameEligibleForCurrentMode(i);return `<button class="custom-game-add ${ok?'':'tag-locked-v152'}" data-add-game="${i}" type="button" ${ok?'':'disabled'}><span>GAME ${g.catalogNo}</span><b>${g.title}</b><small>${ok?g.sub:gameEligibilityReason(i)}</small></button>`}).join("")}
       </div>
     </section>
 
@@ -2985,6 +2987,9 @@ function renderModeLobby(){
 const OCTOBER_RULES={"reaction":["MOBの文字が出た瞬間タップ。フライングに注意！","0.150秒以下で100点、0.300秒で50点。"],"puzzle":["1〜7を小さい順にタップ。7を消した瞬間のタイムで採点。","1.5秒以下で100点、3秒で75点。6秒以上で0点。"],"breakdance":["4択には必ず正解の1990が2つあります。どちらかを選ぶと次の問題へ。","16周で100点。5連続正解で1周ボーナス。"],"heroMaybe":["4択には必ずプラスの選択肢が2つあります。どちらかを選んで勇者を育てよう。","13秒の合計パワーを採点。"],"catcher":["38体のフィギュアを3回のクレーン操作で狙います。","1体4点、25体以上で100点。"],"catcherExtremeMob":["35体・1回勝負。大きさ→アーム幅→強さを順にSTOP。","各ゲージの中央の白線で止めると最大。3つとも中央なら35体すべてを狙えます。","つかむ操作は自動。35体で100点、結果はタップで進みます。"],"pk":["5本のシュートを左右に動いて止めます。","最初はゆっくり、1本ごとに速くなります。1本20点、5本で100点。"],"cut":["指定の割合を残すように切る1回勝負。","ぴったりで100点。誤差1%につき8点減点。"],"giantMob":["1秒ぴったりでタップ。時計の上部の赤線が1秒の位置です。","誤差が大きいとエネルギーが減少。18棟破壊で100点。"],"mobIssen":["落ちてくる丸太の中央を狙って一閃。1回勝負。","中心ぴったりで100点。中心から離れるほど減点。"],"plushCatcher":["100点・80点・65点の巨大ぬいぐるみがゆっくり歩きます。事前選択はありません。","左右ボタンでアームを移動し、狙うぬいぐるみに降下。つかむ瞬間の位置で判定する1回勝負。","成功で選んだぬいぐるみの点数、失敗で0点。"],"cardShop":["通常6枚。イベント発生時は種類を秘密にして開封！","10%で1枚追加、20%で全部MOB、30%でMOBとURのみ。残り40%は通常。","合計ポイントがスコアです。上限100点。"],"curlingMob":["方向とパワーを決める3投勝負。","石同士は衝突して押し合います。最後に止まった3個の位置の平均点で採点。"],"iaidoMaster":["合図が出た瞬間にタップする1人との居合勝負。","0.190秒以下で100点、0.300秒で80点。以降は遅れるほど減点。フライングは0点。"],"mobPinball":["落ちるボールが10ポイントのコインに触れると獲得。","最後のスロットの点数にコインを加算。上限100点。"],"ropeSwingMob":["最後のロープからの着地だけの1回勝負。","タップで手を離し、遠くへ着地しよう。190mで75点、230mで100点。"],"swimmingMob":["左右を交互に押して加速。30mごとに赤ラインが現れます。","沈むボタンを長押しすると潜水しながら前進し、赤ラインを回避できます。","離すと浮上。10秒の距離を競い、120mで100点。"],"zeroOrHundredMob":["通常は0・100の2択。3秒以内に入口を選ぼう。","50%の確率でボーナスタイム！ 0が1つ、100が2つの3択になります。","到着した数字がそのまま得点。時間切れは0点。"],"bowling3DMob":["1フレーム・最大2球。ストライクは100点、スペアは90点。","10本未満は倒したピン1本につき9点。"]};
 OCTOBER_RULES.dendenHeadspin=['加速する３本のゲージを、順にタップまたは Space で止めよう。','白い芯を中央の金帯（中心±1.6%）で３回止めると100周・100点。１本でも外れると最高99点。','時間制限なし。３本止めると回転。回転後は結果を確定。'];
 OCTOBER_RULES.dendenRabbitEscape=['線が下のラインに重なった瞬間にタップまたはSpace。','成功で1回、成功するほど線が細くなります。','17回で100点。'];
+OCTOBER_RULES.chargeJumpV9Mob=['画面を押し続けて力をため、指を離してデンデンをジャンプさせよう。長く押すほど遠くまで飛びます。','次の花の足場の中央を狙おう。10秒で最大5回着地。足場を外して落ちると終了です。'];
+OCTOBER_RULES.clockworkV9Mob=['左右に動くマーカーが緑の帯の中央に来たら、画面をタップ。キーボードならSpaceでも操作できます。','成功すると歯車が1つかみ合い、次の歯車へ。10秒で5つを狙い、中央に近いほど高得点。'];
+OCTOBER_RULES.halfFeastV9Mob=['皿の外から指を滑らせ、皿を横切って反対側の外で離そう。途中から始めたり、皿の中で止めたりすると切れません。','ごちそうを同じ大きさに分けるほど高得点。10秒で3皿に挑戦しよう。'];
 function scoreRuleForGame(index){
   if(GAMES[index]?.fiveV9)return GAMES[index].sub;
   if(OCTOBER_RULES[GAMES[index]?.key])return OCTOBER_RULES[GAMES[index].key].join(' ');
@@ -3188,8 +3193,7 @@ function showGameIntro(index){
   const legacyIndex=legacyGameIndex(index);
   let rules="";
 
-  if(g.fiveV9)rules='<li>'+esc(g.sub)+'</li>';
-  else if(OCTOBER_RULES[g.key])rules=OCTOBER_RULES[g.key].map(t=>'<li>'+esc(t)+'</li>').join('');
+  if(OCTOBER_RULES[g.key])rules=OCTOBER_RULES[g.key].map(t=>'<li>'+esc(t)+'</li>').join('');
   else if(["juiceArcadeMob","rallyArcadeMob","potteryArcadeMob","galaxyArcadeMob","archeryArcadeMob","lockArcadeMob","shieldArcadeMob","dockingArcadeMob","cargoArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"].includes(g.key)){rules='<li>'+esc(g.sub)+'</li>';}
   else if(['bananaBoatMob','warpedWallMob','santaClausMob'].includes(g.key)){
     rules=window.MobSeasonGames.rules[g.key].map(text=>'<li>'+esc(text)+'</li>').join('');
@@ -3479,7 +3483,7 @@ function showGameIntro(index){
   screen.innerHTML=`
     <div class="game-head">
       <div><span class="kicker">${currentRoundLabel()}</span><h2>${g.title}</h2><p class="lead">${g.sub}</p></div>
-      <div class="game-badge">G${g.no}</div>
+      <div class="game-badge">G${g.catalogNo}</div>
     </div>
     ${window.MobPresentation?.preview(g.key,humans()[0]||participants()[0],g.title,esc)||''}
     <section class="panel"><h3>RULE</h3><ul class="rules">${rules}</ul></section>
@@ -17202,7 +17206,7 @@ function startDendenHeadspin(p,humanIndex,runId){
   const gameIndex=GAMES.findIndex(g=>g.key==='dendenHeadspin');
   const frame=document.createElement('iframe'), round=String(runId)+'-'+Math.floor(performance.now());
   frame.title='デンデンのヘッドスピン';
-  frame.style.cssText='display:block;width:min(100%,920px);height:min(650px,calc(100dvh - 75px));min-height:325px;margin:auto;border:0;border-radius:10px;background:#221c2c';
+  frame.style.cssText='display:block;width:min(100%,920px);height:min(760px,var(--party-play-height,calc(100dvh - 75px)));min-height:0;margin:auto;border:0;border-radius:10px;background:#221c2c';
   frame.src='./headspin/?v=record1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
@@ -17228,7 +17232,7 @@ function startDendenRabbitEscape(p,humanIndex,runId){
   const gameIndex=GAMES.findIndex(g=>g.key==='dendenRabbitEscape');
   const frame=document.createElement('iframe'),round='rabbit-'+String(runId)+'-'+Math.floor(performance.now());
   frame.title='ワンハンドラビット・ビート';
-  frame.style.cssText='display:block;width:min(100%,900px);height:min(590px,calc(100dvh - 75px));min-height:272px;margin:auto;border:0;border-radius:10px;background:#221c2c';
+  frame.style.cssText='display:block;width:min(100%,920px);height:min(760px,var(--party-play-height,calc(100dvh - 75px)));min-height:0;margin:auto;border:0;border-radius:10px;background:#221c2c';
   frame.src='./rabbit-escape/?mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
@@ -21434,7 +21438,7 @@ async function startFiveV9(def,p,humanIndex,runId){
   try {
     const engine=await host.load();
     if(!isGameRunValid(runId))return;
-    host.run({def,engine,screen,player:p,esc,valid:()=>isGameRunValid(runId),
+    host.run({def:GAMES[gameIndex],engine,screen,player:p,esc,valid:()=>isGameRunValid(runId),
       countdown:()=>countdown('READY!',runId),own:dispose=>partyCleanups.push(dispose),
       done(score,note){
         if(!isGameRunValid(runId))return;
