@@ -101,7 +101,34 @@
  function bitmap(key,w,h,options={}){const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.max(1,Math.round(w*dpr)),ch=Math.max(1,Math.round(h*dpr)),id=[key,cw,ch,options.machine?'machine':options.tile?'tile':options.cover?'cover':'scene'].join(':');if(cache.has(id))return cache.get(id);const canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;const at=performance.now();scene(canvas,key,options);const url=canvas.toDataURL('image/webp',.88);stats.renders++;stats.totalMs+=performance.now()-at;stats.maxMs=Math.max(stats.maxMs,performance.now()-at);if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(id,url);return url}
  function mount(screen){observers.splice(0).forEach(o=>o.disconnect());generation++;const key=screen.dataset.classic;if(!screen.classList.contains('gameplay-fit')||!selectors[key])return;const own=generation;for(const selector of selectors[key])for(const el of selector===':scope'?[screen]:screen.querySelectorAll(selector)){let previous='';const paint=()=>{if(own!==generation||!el.isConnected)return;const r=el.getBoundingClientRect(),id=Math.round(r.width)+':'+Math.round(r.height);if(r.width<2||r.height<2||id===previous)return;previous=id;const tile=el.matches('.n1990-choice4');el.style.setProperty('--scene-background',`url("${bitmap(key,r.width,r.height,{tile,machine:el.matches('.factory-belt')})}")`);};const observer=new ResizeObserver(paint);observer.observe(el);observers.push(observer);paint()}}
  function theme(g,genre=''){if(palettes[g.key])return g.key;const s=g.title+' '+g.key;if(/宇宙|ギャラク|隕石|ロケット|ドッキング/.test(s))return 'puzzle';if(/ジュース|パンケーキ|ろくろ|工場|消防/.test(s))return 'factory';if(/キャッチャ|クレーン|景品/.test(s))return 'catcher';if(/雪|スキー|山|そり/.test(s))return 'ski';if(/記憶|カード|暗記|memory/.test(s))return 'memory';if(/部屋|片付|掃除/.test(s))return 'tidy';if(/積|タワー|吊り|荷物|建/.test(s))return 'stack';return {'頭脳・記憶':'puzzle','スポーツ':'launch','運・駆け引き':'catcher','お絵かき':'tidy','代表バトル':'breakdance','3D':'launch'}[genre]||'reaction'}
- function covers(host,games,genre){const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,g=games[Number(el.dataset.cover)];if(g){el.style.backgroundImage=`url("${bitmap(theme(g,genre(g)),340,210,{cover:true})}")`;el.dataset.ready='true'}observer.unobserve(el)}},{rootMargin:'180px'});host.querySelectorAll('[data-cover]').forEach(el=>observer.observe(el));return ()=>observer.disconnect()}
+ function covers(host,games,genre){
+  let disposed=false;
+  const finish=(el,g,photo)=>{
+   if(disposed||!el.isConnected)return;
+   el.dataset.coverKind=photo?'gameplay':'illustration';
+   el.style.backgroundImage='url("'+(photo||bitmap(theme(g,genre(g)),340,210,{cover:true}))+'")';
+   el.dataset.ready='true';
+  };
+  const load=el=>{
+   const g=games[Number(el.dataset.cover)];if(!g||disposed)return;
+   const photo=window.MobPartyCoverShots?.[g.key];
+   if(!photo){finish(el,g,null);return;}
+   const preview=new Image();preview.decoding='async';
+   preview.onload=()=>finish(el,g,photo);
+   preview.onerror=()=>finish(el,g,null);
+   preview.src=photo;
+  };
+  const items=host.querySelectorAll('[data-cover]');
+  if(!window.IntersectionObserver){items.forEach(load);return ()=>{disposed=true;};}
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    observer.unobserve(entry.target);load(entry.target);
+   }
+  },{rootMargin:'180px'});
+  items.forEach(el=>observer.observe(el));
+  return ()=>{disposed=true;observer.disconnect();};
+ }
  window.MobSceneArt={scene,bitmap,mount,covers,theme,stats,palettes};
  const screen=document.getElementById('screen');let pending=false;if(screen)new MutationObserver(changes=>{if(!changes.some(m=>m.type==='attributes'?m.target===screen:[...m.addedNodes].some(n=>n.nodeType===1)))return;if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount(screen)})}).observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-classic']});
 })();
