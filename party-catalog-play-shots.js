@@ -86,5 +86,6 @@ window.MobPartyCoverShots=Object.freeze({
   "chargeJumpV9Mob": "assets/catalog-play/chargeJumpV9Mob.webp",
   "clockworkV9Mob": "assets/catalog-play/clockworkV9Mob.webp",
   "halfFeastV9Mob": "assets/catalog-play/halfFeastV9Mob.webp",
-  "dendenHeadspin": "assets/catalog-play/dendenHeadspin.webp"
+  "dendenHeadspin": "assets/catalog-play/dendenHeadspin.webp",
+  "dendenRabbitEscape": "assets/catalog-play/dendenRabbitEscape.webp"
 });
