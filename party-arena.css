@@ -34,3 +34,78 @@
 .tag-league.league-roulette-upgrade>header h1{color:#fff0bd!important;text-shadow:none}
 
 .arena-results .ranking-scope{animation:none;background:#21354a;color:#fff;border:1px solid #6f849b;flex:none;padding:8px 12px;margin:0;border-radius:12px}.arena-results .ranking-scope small{color:#d9e5f2}.arena-results .ranking-scope strong{color:#fff}
+
+/* Game King: a dedicated arcade championship fascia, not a generic modal. */
+.arena-game-king-v2{
+  --arena-ink:#fff9e9;--king-purple:#50284b;--king-mint:#7bdfcc;
+  background:
+    linear-gradient(150deg,#141326de 5%,#201937af 55%,#251c34ef 100%),
+    repeating-linear-gradient(-38deg,#c9486e 0 2px,transparent 2px 38px),
+    linear-gradient(100deg,#2b4451,#49335e);
+  border:2px solid #4c4166;border-top:5px solid #ffbc59;border-radius:14px;
+  box-shadow:inset 0 0 0 4px #0c14204f,0 6px 0 #100e1d;
+}
+.arena-game-king-v2>header{display:grid;gap:4px;border-bottom:1px solid #76596b;padding:8px 2px 11px;position:relative}
+.arena-game-king-v2>header:after{content:'';position:absolute;bottom:-2px;left:2px;width:70px;height:3px;background:#ffbd5f;box-shadow:76px 0 #5cd9be}
+.arena-game-king-v2>header small{color:#fbd797;font-weight:900}
+.arena-game-king-v2 button{border-radius:7px;background:#473252;color:#fff9ea;border-color:#bea0bf;box-shadow:0 3px 0 #151020;transition:translate .1s,box-shadow .1s}
+.arena-game-king-v2 button.primary{background:#ffc86a;color:#241629;border:2px solid #fff0c7;box-shadow:0 4px 0 #a34f43,0 6px 0 #171124}
+.arena-game-king-v2 button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #1c132b}
+.arena-game-king-v2 :is(button,summary,select):focus-visible{outline:3px solid #7bdfcc;outline-offset:3px}
+.arena-game-king-v2 details{margin:5px 0 3px}
+.arena-game-king-v2 summary{background:#33263e;border:1px solid #8d6c8d;color:#fff7eb;font-weight:800}
+.king-stage-emblem{
+  display:grid;justify-items:center;align-content:center;isolation:isolate;min-height:165px;position:relative;overflow:hidden;width:100%;
+  background:linear-gradient(0deg,#351d3c,transparent 52%),radial-gradient(ellipse at 50% 64%,#d17470,#744269 54%,#2d2544 78%);
+  border:1px solid #b47d83;border-radius:10px;box-shadow:inset 0 0 0 4px #1c1c3659;
+}
+.king-stage-emblem:before,.king-stage-emblem:after{content:'';position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(0deg,#2f223e 0 3px,transparent 3px 19px);opacity:.28}
+.king-stage-emblem:after{background:radial-gradient(circle,#ffde9b 0 3px,transparent 3.5px) 0 0/15px 15px;inset:15% 9%;mask-image:linear-gradient(90deg,#000,transparent 31% 69%,#000)}
+.king-stage-glow{position:absolute;z-index:-1;inset:0;background:conic-gradient(from 20deg at 50% 52%,transparent 0deg 38deg,#ffde9b60 38deg 50deg,transparent 50deg 140deg,#ffde9b60 140deg 157deg,transparent 157deg 260deg,#ffde9b60 260deg 286deg,transparent 286deg),radial-gradient(circle at 50% 52%,#ffcf89 0 50px,transparent 51px 58px,#ffbf7a7a 59px 61px,transparent 62px)}
+.king-stage-bezel{width:94px;height:103px;position:relative;display:grid;place-items:center;margin-top:13px;filter:drop-shadow(0 5px 0 #311e38)}
+.king-stage-bezel img{width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(1px 0 #4e2556)}
+.king-stage-bezel svg{position:absolute;width:69px;height:auto;left:12%;top:-18px;rotate:-9deg}
+.king-stage-emblem>span{margin:2px 0 4px;padding:4px 12px;background:#271c37;color:#ffdfa3;border:1px solid #dca379;border-radius:3px;letter-spacing:.1em;font-weight:900;font-size:9px}
+.king-rule-plaque{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:10px;background:#291f37;color:#fff6e4;border:1px solid #876784;border-radius:7px;overflow:hidden;min-height:64px}
+.king-rule-plaque>b{background:#7bdfcc;color:#123635;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:2px;font:950 31px/1 system-ui;border-right:3px solid #357e76}
+.king-rule-plaque>b span{font-size:13px;align-self:center;margin-top:9px}
+.king-rule-plaque strong,.king-rule-plaque small{display:block;padding-right:6px;line-height:1.36}
+.king-rule-plaque small,.king-entrant-control{color:#f3d8f0}
+.king-entrant-control{font-weight:800;margin:3px 0}
+.king-rule-grid{display:grid;gap:5px;margin-top:6px}
+.king-rule-grid>div{background:#2a2138;padding:7px 10px;border-left:3px solid #71d3bc;border-radius:4px}
+.king-rule-grid strong{color:#a5eadd}
+.king-rule-grid>div p{padding:3px 0}
+.king-entrant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:6px}
+.king-entrant-grid article{display:grid;grid-template-columns:38px 1fr;gap:2px 5px;align-items:center;text-align:left;min-height:47px;padding:5px;background:#493255;color:#fff3da;border:1px solid #a47b9e;border-radius:4px}
+.king-entrant-grid img{grid-row:span 2;width:38px;height:40px;object-fit:contain}
+.king-entrant-grid b{font-size:10px;color:#9de3d6}
+.king-entrant-grid span{font-size:12px;overflow-wrap:anywhere}
+.king-bomb-entrants{max-height:min(35vh,250px);overflow:auto;overscroll-behavior:contain}
+.arena-game-king-v2.arena-opening .king-stage-emblem{max-width:460px;min-height:125px;flex-shrink:0}
+.arena-game-king-v2.arena-opening .arena-opening-stage{justify-content:flex-start;padding:6px 0;box-sizing:border-box}
+.arena-game-king-v2.arena-opening .king-stage-bezel{height:77px}
+.arena-game-king-v2 .arena-scorecard{
+ display:grid;grid-template-columns:minmax(24px,35px) minmax(0,1fr) auto;gap:6px;align-items:center;
+ background:linear-gradient(100deg,#442d4d,#29223a);border:1px solid #9e7a99;border-left:4px solid #7bc5bf;color:#fff7e9;
+}
+.arena-game-king-v2 .arena-scorecard.lit{border-left-color:#ffc86a;background:linear-gradient(100deg,#59334b,#3b2940)}
+.arena-game-king-v2 .arena-scorecard>div{min-width:0;overflow-wrap:anywhere}
+.arena-game-king-v2 .arena-scorecard>div img{width:38px;height:43px;object-fit:contain;float:left;margin-right:5px}
+.arena-game-king-v2 .arena-scorecard small,.arena-game-king-v2 .arena-scorecard em{display:block;white-space:normal;color:#fce5bd;line-height:1.35}
+.arena-game-king-v2 .arena-scorecard>strong{color:#a2efd8;white-space:nowrap}
+.arena-game-king-v2>.ranking-scope{background:#4a314d;color:#fff8e9;border-color:#ba92b3}
+.arena-game-king-v2.arena-lit{background:radial-gradient(ellipse at 50% 40%,#774455,#2f2544 57%,#1a182e 88%);padding-top:20px}
+.arena-game-king-v2 .arena-celebration{background:
+ radial-gradient(ellipse at 50% 88%,#ecb97268 0 11%,#86537f80 12% 29%,transparent 30%),
+ repeating-conic-gradient(from 6deg at 50% 88%,#ffce7e45 0 3deg,transparent 3deg 18deg),#382546;border:1px solid #aa6f9d;border-radius:7px;
+}
+.arena-game-king-v2 .arena-champ-portraits img{width:clamp(68px,25vw,120px)}
+@media(max-height:650px){
+ .arena-game-king-v2>header{padding:4px 2px 8px}
+ .arena-game-king-v2.arena-opening .king-stage-emblem{min-height:100px}
+ .arena-game-king-v2.arena-opening .king-stage-bezel{height:61px;width:72px}
+ .arena-game-king-v2.arena-opening .king-stage-bezel svg{width:52px;top:-13px}
+ .arena-game-king-v2 .arena-scorecard{padding:7px}
+}
+@media(max-width:350px){.arena-game-king-v2 .arena-scorecard>div img{width:30px;height:37px}.arena-game-king-v2 .arena-scorecard{gap:4px}}

@@ -13,7 +13,7 @@
    lcd.append(lamps);for(const node of [...n.children])if(node.matches('h1,.party-tagline,.party-cast'))lcd.append(node);n.prepend(lcd);
    art??=window.MobSceneArt?.bitmap('puzzle',760,290)||'';if(art)lcd.style.setProperty('--console-art','url("'+art+'")');
    for(const button of n.querySelectorAll('.party-menu-button')){
-     const cap=button.querySelector('.party-menu-icon');if(!cap)continue;
+     const cap=button.querySelector('.party-menu-icon');if(!cap||cap.querySelector('img'))continue;
      cap.innerHTML='<svg viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="'+(icons[button.id]||icons.partySolo)+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
    }
  }

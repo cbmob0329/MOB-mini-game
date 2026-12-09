@@ -7,7 +7,7 @@
     function saved(){try{const value=JSON.parse(window.localStorage.getItem(SAVE_KEY));return value?.version===2&&[20,30,40].includes(value.league?.teams?.length)&&value.players?.length===value.league.teams.length*2?value:null;}catch{return null}}
     function save(){if(!league)return;try{window.localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,league,players}));}catch{}}
     function later(fn,ms){const own=ticket;if(typeof setTimeout==='undefined'){fn();return;}const id=setTimeout(()=>{jobs.delete(id);if(own===ticket&&league)fn();},ms);jobs.add(id);}
-    function resume(){const data=saved();if(!data)return;ticket++;league=data.league;teamCount=league.teams.length;players=data.players;if(league.pendingRound&&[league.pendingRound.key,...(league.pendingRound.choices||[])].some(k=>window.MobRandomGames.RETIRED.includes(k)))league.pendingRound=null;api.configure(players,league.teams);if(league.pendingResult)results(league.pendingResult);else play(league.pendingRound||null);}
+    function resume(){const data=saved();if(!data)return;ticket++;league=data.league;teamCount=league.teams.length;players=data.players;scoring=league.scoring;if(league.pendingRound&&[league.pendingRound.key,...(league.pendingRound.choices||[])].some(k=>window.MobRandomGames.RETIRED.includes(k)))league.pendingRound=null;api.configure(players,league.teams);if(league.pendingResult)results(league.pendingResult);else play(league.pendingRound||null);}
     function finishLeague(){try{window.localStorage.removeItem(SAVE_KEY);}catch{}stop();api.home();}
     const labels={qualifier:'予選',repechage:'敗者復活3ゲームマッチ',final:'決勝',cutoff:'通過決定・延長戦',championship:'優勝決定戦'};
     const gameTitle=key=>key==='minorityMob'?'モブロボドクターは気まぐれ':key==='focusBombMob'?'モブくん集中大爆弾！':key==='tripleChoice'?'ルーレット3種・担当チャレンジ':key==='pairedChoice'?'ルーレット2種・分担チャレンジ':key==='individualChoice'?'3種目から選ぶ個人チャレンジ':key==='teamChoice'?'4種目から選ぶタッグチャレンジ':api.title(key);
@@ -16,9 +16,49 @@
     const team=id=>league.teams.find(t=>t.id===id);
     const member=id=>players.find(p=>p.id===id);
     const portraits=id=>team(id).members.map(p=>picture(member(p))).join('');
-    function draw(title,body){api.clear();screen.innerHTML=`<section class="tag-league"><header><small>TAG BATTLE LEAGUE · ${teamCount} TEAMS</small><h1>${title}</h1></header>${body}</section>`;api.top();}
+    const isMatchPoint=()=>league?.scoring==='match-point'||(!league&&scoring==='match-point');
+    const phaseLabel=phase=>isMatchPoint()&&phase==='final'?'マッチポイント':labels[phase];
+    function draw(title,body){api.clear();screen.innerHTML=`<section class="tag-league${isMatchPoint()?' tag-match-point':''}"><header><small>TAG BATTLE LEAGUE · ${teamCount} TEAMS</small><h1>${title}</h1></header>${body}</section>`;api.top();}
     function stop(){ticket++;jobs.forEach(id=>clearTimeout(id));jobs.clear();animations.forEach(a=>a.cancel());animations.clear();league=null;}
-    function setup(){stop();count=1;selections=[];draw('タッグバトルリーグ',`<label>得点ルール<select id="leagueScoring"><option value="raw">通常得点 · 予選あり</option><option value="rank">順位得点 · 全チーム決勝</option></select></label><label>大会規模<select id="leagueSize"><option value="20">20チーム · 上位8＋復活2</option><option value="30">30チーム · 上位10＋復活5</option><option value="40">40チーム · 上位12＋復活8</option></select></label><p id="leagueModeHelp">予選10ゲーム → 敗者復活3ゲーム → 決勝。600点で点灯。点灯後の1位で優勝！</p><label>TOURNAMENT LEVEL<select id="leagueLevel">${core.tournamentLevels.map(v=>`<option ${v===level?'selected':''}>${v}</option>`).join('')}</select></label><p>ALL：完全抽選 / NORMAL：低ランク優先 / HARD：高低半々 / INFERNO：高ランク優先</p><label>参加するプレイヤー数<select id="leagueCount">${Array.from({length:9},(_,i)=>`<option value="${i}" ${i===1?'selected':''}>${i}人${i===0?'（CPU観戦）':''}</option>`).join('')}</select></label><div class="league-setup-actions">${saved()?'<button id="leagueResume" class="primary">中断から再開</button>':''}<button id="leagueSelect" class="primary">キャラクター・タッグを決める</button><button id="leagueBack" class="secondary">戻る</button></div>`);screen.querySelector('.tag-league').classList.add('league-level-setup');const scoreSelect=screen.querySelector('#leagueScoring'),sizeSelect=screen.querySelector('#leagueSize'),levelSelect=screen.querySelector('#leagueLevel');let normalLevel=levelSelect.value;levelSelect.onchange=()=>{normalLevel=levelSelect.value;};scoreSelect.onchange=()=>{sizeSelect.disabled=false;levelSelect.disabled=scoreSelect.value==='rank';levelSelect.value=levelSelect.disabled?'INFERNO':normalLevel;screen.querySelector('#leagueModeHelp').textContent=scoreSelect.value==='rank'?'予選なし・選択した全チーム。CPUは高ランク優先。全チーム0点、80点で点灯。順位点12/8/6/5/4/3/2/1＋得点ボーナス。点灯5チームごとに集中爆弾！':'予選10ゲーム → 敗者復活3ゲーム → 決勝。600点で点灯。点灯後の1位で優勝！';};on('leagueSelect',()=>{scoring=screen.querySelector('#leagueScoring').value;teamCount=Number(screen.querySelector('#leagueSize').value);count=Number(screen.querySelector('#leagueCount').value);level=screen.querySelector('#leagueLevel').value||'ALL';selectLeagueCharacter(0);});on('leagueBack',api.home);if(saved())on('leagueResume',resume);}
+    function setup(){
+      stop();teamCount=20;scoring='raw';count=1;selections=[];
+      const offline=saved(),legacy=offline&&(offline.league.scoring==='rank'||offline.league.teams.length!==20);
+      draw('タッグバトルリーグ',`
+        <section class="tag-mode-board" aria-label="大会形式">
+          <div class="tag-mode-board-head"><span class="tag-board-lamps" aria-hidden="true"><i></i><i></i><i></i></span><strong>20チーム・40名</strong><span class="tag-mode-board-number" aria-hidden="true">01 / 02</span></div>
+          <div class="tag-mode-formats">
+            <button type="button" class="tag-mode-format" data-tag-format="raw" aria-pressed="true">
+              <svg class="tag-format-symbol" viewBox="0 0 60 50" aria-hidden="true" focusable="false"><path fill="#f3bd68" stroke="#151528" stroke-width="3" stroke-linejoin="round" d="M5 10h50v28H5l4-7-4-5 4-5z"/><path fill="none" stroke="#151528" stroke-width="3" stroke-linecap="round" d="M20 18h22m-22 8h14m8-6v11M12 14v21"/><path fill="#fff5d2" d="M21 15h20v2H21z"/></svg>
+              <small>QUALIFIER</small><b>通常得点</b><span>予選あり・上位8＋復活2</span>
+            </button>
+            <button type="button" class="tag-mode-format" data-tag-format="match-point" aria-pressed="false">
+              <svg class="tag-format-symbol" viewBox="0 0 60 50" aria-hidden="true" focusable="false"><path fill="#253147" stroke="#101426" stroke-width="3" d="M16 36h28v8H16z"/><path fill="#8ee3dc" stroke="#101426" stroke-width="3" d="M17 33v-8a13 13 0 0 1 26 0v8z"/><path fill="none" stroke="#d7fff7" stroke-width="3" stroke-linecap="round" d="M25 25a5 5 0 0 1 5-5m0-15v3m-17 3 4 4m30-4-4 4"/><path fill="#ffeeab" d="M22 31h16v3H22z"/></svg>
+              <small>MATCH POINT</small><b>順位制</b><span>予選なし・50ptで点灯</span>
+            </button>
+          </div>
+          <p id="leagueModeHelp" class="tag-format-help" aria-live="polite">予選10ゲーム → 敗者復活3ゲーム → 決勝。600点で点灯。点灯後の1位で優勝！</p>
+        </section>
+        <label>大会レベル<select id="leagueLevel">${core.tournamentLevels.map(v=>`<option ${v===level?'selected':''}>${v}</option>`).join('')}</select></label>
+        <p id="leagueLevelHelp">ALL：完全抽選 ／ NORMAL：低ランク優先 ／ HARD：高低半々 ／ INFERNO：高ランク優先</p>
+        <label>参加するプレイヤー数<select id="leagueCount">${Array.from({length:9},(_,i)=>`<option value="${i}" ${i===1?'selected':''}>${i}人${i===0?'（CPU観戦）':''}</option>`).join('')}</select></label>
+        <div class="league-setup-actions">${offline?`<button id="leagueResume" class="primary">中断から再開${legacy?'（旧ルール）':''}</button>`:''}
+          <button id="leagueSelect" class="primary">キャラクター・タッグを決める</button>
+          <button id="leagueBack" class="secondary">戻る</button>
+        </div>`);
+      const panel=screen.querySelector('.tag-league');panel.classList.add('league-level-setup','tag-format-setup');
+      const levelSelect=screen.querySelector('#leagueLevel'),formatButtons=[...screen.querySelectorAll('[data-tag-format]')];
+      let normalLevel=levelSelect.value;levelSelect.onchange=()=>{normalLevel=levelSelect.value;};
+      for(const button of formatButtons)button.onclick=()=>{
+        scoring=button.dataset.tagFormat;
+        for(const tile of formatButtons)tile.setAttribute('aria-pressed',String(tile===button));
+        const newMode=isMatchPoint();
+        levelSelect.disabled=newMode;levelSelect.value=newMode?'INFERNO':normalLevel;
+        panel.classList.toggle('tag-match-preview',newMode);
+        screen.querySelector('#leagueModeHelp').textContent=newMode?'全20チーム、0ptから競争。毎回、5候補のルーレットで種目を決定。50ptで点灯し、次のゲーム以降の1位で優勝！':'予選10ゲーム → 敗者復活3ゲーム → 決勝。600点で点灯。点灯後の1位で優勝！';
+        screen.querySelector('#leagueLevelHelp').textContent=newMode?'順位制では強豪タッグが優先して参加します。':'ALL：完全抽選 ／ NORMAL：低ランク優先 ／ HARD：高低半々 ／ INFERNO：高ランク優先';
+      };
+      on('leagueSelect',()=>{count=Number(screen.querySelector('#leagueCount').value);level=levelSelect.value||'ALL';selectLeagueCharacter(0);});on('leagueBack',api.home);if(offline)on('leagueResume',resume);
+    }
     function selectLeagueCharacter(index,editing=false){
       if(index>=count){choosePlayers();return;}
       window.MobCharacterSelect.show({screen,esc,count,index,slots:selections.map(s=>s.character),top:api.top,beep:api.beep,
@@ -41,11 +81,11 @@
     function begin(){
       ticket++;players=[];const teams=Array.from({length:teamCount},(_,i)=>({id:'L'+i,name:`TEAM ${i+1}`,members:[]}));
       selections.forEach((s,i)=>{const c=core.roster.find(c=>c.id===s.character),p={id:'p'+(i+1),no:i+1,name:c.name,img:c.img,cpu:false,characterRank:c.rank};players.push(p);teams[s.team].members.push(p.id);});
-      const pairs=core.leagueCpuPairs(teams.map(t=>t.members.map(id=>core.roster.find(c=>c.img===players.find(p=>p.id===id).img))),Math.random,scoring==='rank'?'INFERNO':level);let n=0;
+      const pairs=core.leagueCpuPairs(teams.map(t=>t.members.map(id=>core.roster.find(c=>c.img===players.find(p=>p.id===id).img))),Math.random,scoring==='match-point'?'INFERNO':level);let n=0;
       for(const [i,t] of teams.entries())while(t.members.length<2){const c=pairs[i][t.members.length],p={id:'leagueCpu'+n,no:n+1,name:c.name,img:c.img,cpu:true,characterRank:c.rank};players.push(p);t.members.push(p.id);n++;}
       api.configure(players,teams);league=rules.create(teams,rules.program(api.pool()),{scoring});save();
       if(fast()){play();return;}
-      if(scoring==='rank'){announce(teamCount+'チーム・順位得点バトル！','予選なし、0点スタートです！<br>順位点＋得点ボーナスで80点を目指すです！<br>点灯後の1位で優勝です！',teams.map(t=>t.id),play,'opening');return;}
+      if(isMatchPoint()){announce(teamCount+'チーム・順位制 開幕！','予選なし。全チーム0ptからスタートです！<br>毎回、5候補から種目をルーレットで抽選。<br>50ptで点灯。その次のゲーム以降に1位を取れば優勝です！',teams.map(t=>t.id),play,'opening');return;}
       announce(`${teamCount}組のタッグ、開幕！`,`${teamCount}チーム・${teamCount*2}名の大勝負です！<br>予選の上位${league.directSlots}チームが決勝へ直行です！<br>残る${teamCount-league.directSlots}チームから${league.revivalSlots}チームが敗者復活です！`,teams.map(t=>t.id),play,'opening');
     }
     function cards(ids){return `<div class="league-team-grid">${ids.map(id=>`<div class="league-team-card ${league.lit.includes(id)?'league-lit':''}">${league.lit.includes(id)?'<span class="league-lit-label">● 点灯 · 1位で優勝</span>':''}${portraits(id)}<b>${team(id).name}</b><small>${team(id).members.map(p=>`${member(p).cpu?'CPU':'P'+member(p).no} ${esc(member(p).name)}`).join(' / ')}</small></div>`).join('')}</div>`;}
@@ -54,7 +94,7 @@
       const show=()=>{draw(title,`<div class="league-show-body">${window.MobCommentary?window.MobCommentary.markup(kind,text):`<div class="league-narrator"><p>${text}</p></div>`}${kind==='versus'?'<strong class="league-vs">VS</strong>':''}${cards(ids.slice(page*size,(page+1)*size))}</div><button id="leagueNext" class="primary">${pages>1?`${page+1} / ${pages} · `:''}${page+1<pages?'次のチーム →':'タップして進む →'}</button>`);const panel=screen.querySelector('.tag-league');panel.classList.add('league-show','league-'+kind,'mob-broadcast');if(window.MobCommentary&&['opening','qualified','ignition','champions','award'].includes(kind))panel.insertAdjacentHTML('afterbegin',window.MobCommentary.fireworks());panel.style.setProperty('--league-top',Math.max(0,screen.getBoundingClientRect().top+(window.scrollY||0))+'px');api.beep(kind==='ignition'?1250:950,160,.025);on('leagueNext',()=>{if(++page<pages)show();else done();});};show();
     }
     function reveal(ids,title,text,done){let index=0;const step=()=>{if(index>=ids.length){done();return;}const id=ids[index++];announce(`${title}<small>進出発表 ${index} / ${ids.length}</small>`,`${text}<br><strong>QUALIFIED! ${team(id).name}</strong>${league.finalCarryover&&Object.hasOwn(league.finalCarryover,id)?`<br><b class="league-carryover">決勝スタート：${league.finalCarryover[id]}pt（予選順位ボーナス）</b>`:league.phase==='final'?'<br><b class="league-carryover">決勝スタート：0pt（敗者復活）</b>':''}`,[id],step,'qualified');};step();}
-    function fast(){return api.fastStage&&rules.canFastForward(league,players);}
+    function fast(){return !isMatchPoint()&&api.fastStage&&rules.canFastForward(league,players);}
     function play(prepared=null){
       if(!league)return;if(fast()){const result=api.fastStage(league,players);results(result,result.event.type!=='champion');return;}let descriptor=prepared||league.pendingRound||rules.next(league);if(league.phase==='qualifier'&&league.round===9&&descriptor?.key==='amidakujiMob')descriptor=rules.next(league);if(!descriptor)return;league.pendingRound=descriptor;league.pendingResult=null;save();
       if(descriptor.forcedBomb&&!descriptor.bombAnnounced){descriptor.bombAnnounced=true;save();announce('点灯ラッシュ・集中大爆弾！',`点灯${league.lit.length}チームです！<br>5チームごとの特別勝負、集中爆弾です！<br>点灯済みタッグの選手が個人1位なら優勝です！`,[],()=>play(descriptor),'ignition');return;}
@@ -76,24 +116,24 @@
           if(!spare)throw Error('Missing exhibition team');rows.push(spare);
         }
         const run=()=>runRound(descriptor.key,rows,descriptor,score=>{
-          if(ticket!==ownTicket||!league)return;
+          if(ticket!==ownTicket||!league||actual.every(id=>team(id).members.every(p=>Object.hasOwn(points,p))))return;
           for(const id of actual)for(const p of team(id).members)points[p]=score[p];
           startHeat();
         });
         if(rows.every(t=>t.members.every(p=>member(p).cpu))){run();return;}
         if(rules.TAG.includes(descriptor.key))announce(`${rows[0].name} VS ${rows[1].name}`,`${gameTitle(descriptor.key)} · 第${heat}試合<br>この2組が激突！ 相棒と力を合わせて勝利をつかめ！`,rows.map(t=>t.id),run,'versus');
-        else announce(`${descriptor.stageLabel||labels[descriptor.phase]} · GAME ${descriptor.round}`,`${gameTitle(descriptor.key)}<br>さあ、次の勝負へ！`,[],run);
+        else announce(`${descriptor.stageLabel||phaseLabel(descriptor.phase)} · GAME ${descriptor.round}`,`${gameTitle(descriptor.key)}<br>さあ、次の勝負へ！`,[],run);
       };
       const launchHeat=()=>{if(rules.TAG.includes(descriptor.key)){
         announce('タッグ対戦、開幕！',`全${batches.length}試合の対戦カードが決定！<br>相棒と力を合わせて、ライバルを打ち破れ！`,[],startHeat,'matchups');
         screen.querySelector('.league-show-body').insertAdjacentHTML('beforeend',`<div class="league-matchup-board">${batches.map((pair,i)=>`<div><small>MATCH ${i+1}</small><b>${team(pair[0]).name} <em>VS</em> ${pair[1]?team(pair[1]).name:'CPU招待チーム'}</b></div>`).join('')}</div>`);
       }else startHeat();};
-      const launch=()=>announce('NEXT GAME · '+descriptor.round,`<strong class="league-game-name">${esc(gameTitle(descriptor.key))}</strong><br>${labels[descriptor.phase]}の次の勝負はこちら！<br>${descriptor.phase==='final'?'点灯済みのタッグは1位で優勝。ライバルは全力で阻止しよう！':'一つの記録が順位を動かす。準備ができたら、次の舞台へ！'}`,league.lit.length?league.lit:[],launchHeat,'next-game');
+      const launch=()=>announce('NEXT GAME · '+descriptor.round,`<strong class="league-game-name">${esc(gameTitle(descriptor.key))}</strong><br>${phaseLabel(descriptor.phase)}の次の勝負はこちら！<br>${descriptor.phase==='final'?'点灯済みのタッグは1位で優勝。ライバルは全力で阻止しよう！':'一つの記録が順位を動かす。準備ができたら、次の舞台へ！'}`,league.lit.length?league.lit:[],launchHeat,'next-game');
       if(descriptor.multiplier===2)announce('POINTS ×2',`ここが勝負の分かれ目！<br>${gameTitle(descriptor.key)}は全員の獲得ポイントが2倍！`,[],launch,'bonus');else if(descriptor.winnerBonus)announce('生存者だけが POINTS ×2','今回のデスゲームは個人1位だけが2倍！<br>最後の1人が200点を獲得。ほかの選手は通常点です。',[],launch,'bonus');else launch();
     }
     function roulette(descriptor,done){
       const own=ticket,options=descriptor.roulette,chosen=['pairedChoice','tripleChoice','individualChoice'].includes(descriptor.key)?descriptor.choices:[descriptor.key],step=360/options.length;
-      draw((descriptor.stageLabel||labels[descriptor.phase])+' GAME '+descriptor.round+' · 運命のルーレット',`<p class="roulette-commentary" id="rouletteCall" aria-live="polite">${chosen.length===3?'9候補から異なる3種目！ GAME A・B・Cの担当を選ぼう。':chosen.length===2?'5候補から異なる2種目！ タッグで1種目ずつ担当。':'全員共通の種目を決定！'}</p><div class="roulette-stage"><div class="roulette-light-ring"></div><div class="roulette-pointer">▼</div><div id="leagueWheel" class="league-wheel" style="--wheel-count:${options.length}">${options.map((_,i)=>`<span style="--angle:${i*step+step/2}deg">${i+1}</span>`).join('')}<b>MOB<br>DRAW</b></div></div><div id="roulettePicks" aria-live="polite"></div><ol class="roulette-options">${options.map((k,i)=>`<li data-roulette-option="${i}"><b>${i+1}</b>${esc(gameTitle(k))}</li>`).join('')}</ol><button id="leagueNext" class="primary">ルーレットを回す！</button>`);
+      draw((descriptor.stageLabel||phaseLabel(descriptor.phase))+' GAME '+descriptor.round+' · 運命のルーレット',`<p class="roulette-commentary" id="rouletteCall" aria-live="polite">${chosen.length===3?'9候補から異なる3種目！ GAME A・B・Cの担当を選ぼう。':chosen.length===2?'5候補から異なる2種目！ タッグで1種目ずつ担当。':'全員共通の種目を決定！'}</p><div class="roulette-stage"><div class="roulette-light-ring"></div><div class="roulette-pointer">▼</div><div id="leagueWheel" class="league-wheel" style="--wheel-count:${options.length}">${options.map((_,i)=>`<span style="--angle:${i*step+step/2}deg">${i+1}</span>`).join('')}<b>MOB<br>DRAW</b></div></div><div id="roulettePicks" aria-live="polite"></div><ol class="roulette-options">${options.map((k,i)=>`<li data-roulette-option="${i}"><b>${i+1}</b>${esc(gameTitle(k))}</li>`).join('')}</ol><button id="leagueNext" class="primary">ルーレットを回す！</button>`);
       screen.querySelector('#leagueWheel').style.background='conic-gradient('+options.map((_,i)=>['#26bbb4','#5067d9','#d973ad','#eeb851','#9472d8','#4089b2','#cc7957','#5ca17e'][i%8]+' '+(i*100/options.length)+'% '+((i+1)*100/options.length)+'%').join(',')+')';const panel=screen.querySelector('.tag-league');panel.classList.add('league-show','league-roulette','league-roulette-upgrade');if(chosen.length===3)panel.classList.add('league-triple-roulette');panel.style.setProperty('--league-top',Math.max(0,screen.getBoundingClientRect().top)+'px');
       on('leagueNext',()=>{const button=screen.querySelector('#leagueNext'),wheel=screen.querySelector('#leagueWheel');let previous=0;button.textContent='抽選中…';
         const spin=n=>{if(own!==ticket||!league)return;const winner=options.indexOf(chosen[n]),rotation=1800*(n+1)-winner*step-step/2;api.beep(620+n*150,120,.025);
@@ -199,7 +239,7 @@
       const individual=total=>ids.flatMap(id=>team(id).members).sort((a,b)=>(total[b]||0)-(total[a]||0)).map((p,i)=>`<article class="league-rank"><b>${ids.flatMap(id=>team(id).members).filter(id=>(total[id]||0)>(total[p]||0)).length+1}</b><div>${picture(member(p))}<strong>${esc(member(p).name)}</strong><small>${member(p).cpu?'CPU':'P'+member(p).no}</small></div><strong>${total[p]||0}pt</strong></article>`).join('');
       const cutoffRows=teamRows(record.totals),borderText=cut?`通過ボーダー ${cut}位 · ${team(cutoffRows[cut-1]).name} ${record.totals[cutoffRows[cut-1]]||0}pt`:record.phase==='final'?`点灯チーム ${ids.filter(id=>(record.totals[id]||0)>=league.threshold).length} / ${ids.length} · ${league.threshold}ptで点灯`:record.phase==='cutoff'?'延長戦の得点だけで通過枠を決定':'点灯済みタッグの優勝決定戦';
       const pages=[['今回のチーム順位',rows(record.teamPoints,true)],['ステージチーム総合',rows(record.totals,false)]];let page=record.summary?1:0;
-      const show=()=>{const [title,body]=pages[page];draw(title,`<div class="ranking-scope ${page===0?'round':'overall'}"><small>${page===0?'THIS GAME / ROUND RESULT':'STAGE TOTAL / OVERALL'}</small><strong>${page===0?'このゲームだけの順位':labels[record.phase]+'の総合順位'}</strong><span>${page===0?'今回獲得したポイントのみ':'このステージで獲得した累計ポイント'}</span></div><p>${record.summary?labels[record.phase]+' · CPU自動集計 / 全'+record.simulatedRounds+'戦':labels[record.phase]+' · GAME '+record.round+' / '+gameTitle(record.key)}${record.multiplier===2?' / 2倍ポイント':record.winnerBonus?' / 個人1位のみ2倍':''}</p>${page===1?`<p class="league-live">${record.phase==='final'?`${league.threshold}点で点灯。その次のゲーム以降の1位で優勝！`:cut?`上位${cut}チームが通過！ ボーダー同点は延長戦。`:''}</p><aside class="league-cutline">${borderText}</aside>`:''}<div class="league-ranks">${body}</div><button id="leagueNext" class="primary league-continue">${record.summary?'確認して大会を進める →':(page+1)+' / 2 · タップして次へ →'}</button>`);on('leagueNext',()=>{if(++page<pages.length){if(page===1)announce('総合順位 発表！',labels[record.phase]+'で積み重ねた合計ポイントです！<br>順位の動きにも注目です！',[],show,'standings');else show();}else after(event);});};if(record.summary){show();return;}announce(record.summary?'総合順位 発表！':`GAME ${record.round} 結果発表！`,record.summary?'プレイヤー不在の全試合を集計したです！':esc(gameTitle(record.key))+'の勝負、お疲れさまです！',[],show,record.summary?'standings':'round');
+      const show=()=>{const [title,body]=pages[page];draw(title,`<div class="ranking-scope ${page===0?'round':'overall'}"><small>${page===0?'THIS GAME / ROUND RESULT':'STAGE TOTAL / OVERALL'}</small><strong>${page===0?'このゲームだけの順位':phaseLabel(record.phase)+'の総合順位'}</strong><span>${page===0?'今回獲得したポイントのみ':'このステージで獲得した累計ポイント'}</span></div><p>${record.summary?phaseLabel(record.phase)+' · CPU自動集計 / 全'+record.simulatedRounds+'戦':phaseLabel(record.phase)+' · GAME '+record.round+' / '+gameTitle(record.key)}${record.multiplier===2?' / 2倍ポイント':record.winnerBonus?' / 個人1位のみ2倍':''}</p>${page===1?`<p class="league-live">${record.phase==='final'?`${league.threshold}点で点灯。その次のゲーム以降の1位で優勝！`:cut?`上位${cut}チームが通過！ ボーダー同点は延長戦。`:''}</p><aside class="league-cutline">${borderText}</aside>`:''}<div class="league-ranks">${body}</div><button id="leagueNext" class="primary league-continue">${record.summary?'確認して大会を進める →':(page+1)+' / 2 · タップして次へ →'}</button>`);on('leagueNext',()=>{if(++page<pages.length){if(page===1)announce('総合順位 発表！',phaseLabel(record.phase)+'で積み重ねた合計ポイントです！<br>順位の動きにも注目です！',[],show,'standings');else show();}else after(event);});};if(record.summary){show();return;}announce(record.summary?'総合順位 発表！':`GAME ${record.round} 結果発表！`,record.summary?'プレイヤー不在の全試合を集計したです！':esc(gameTitle(record.key))+'の勝負、お疲れさまです！',[],show,record.summary?'standings':'round');
     }
     function after(event){
       if(fast()){play();return;}

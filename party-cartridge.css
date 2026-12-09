@@ -1,0 +1,47 @@
+/* Arcade cartridge shell: both quick-play keys and both tournament tickets. */
+#screen .party-title[data-console-home=true]{
+ --shell:#ede1c1;color:#20323a;
+ background:repeating-linear-gradient(90deg,#8e694012 0 1px,transparent 1px 12px),radial-gradient(ellipse at 5% 9%,#fff6d9,transparent 64%),#efdfbd;
+ border:3px solid #24343b;box-shadow:0 7px #8a5c3d,inset 0 0 0 2px #fff7dc,inset 0 -5px #ab876047
+}
+#screen .party-title .console-lcd{
+ background:linear-gradient(120deg,#182a39 2%,#1e4448e8 68%,#183f3be2),var(--console-art,#253b40) center/cover;
+ border-color:#26353c;box-shadow:0 5px #a78458,inset 0 0 26px #091c2a
+}
+#screen .cartridge-menu .mode-group h2{font-weight:950;color:#263743;margin:15px 0 7px}
+.cartridge-menu .mode-group h2 span{display:inline-block;margin-inline-end:.45em;background:#3b2832;color:#ffeab2;padding:.28em .42em;border-radius:3px;font:900 .77em monospace;vertical-align:.1em}
+#screen .cartridge-menu .mode-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#screen .cartridge-menu .party-menu-button{
+ --ink:#1b2e38;--tone:#ffe5ac;--cut:#924b3c;--play:#202c3a;--shine:#fe316321;
+ overflow:hidden;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:clamp(54px,13vw,95px) auto;gap:0;align-content:start;
+ padding:0;border:2px solid #192d37;border-radius:13px;text-align:left;
+ background:var(--play);color:#fff8df;box-shadow:0 4px var(--cut),inset 0 0 0 1px #fff8df82;touch-action:manipulation
+}
+#screen .cartridge-menu .party-menu-button.multi{--tone:#9ff0de;--cut:#2f6d66;--play:#183a3a;--shine:#00a89432}
+#screen .cartridge-menu #partyArena{--tone:#f4d27f;--cut:#8d592e;--play:#3b2630;--shine:#be78364f}
+#screen .cartridge-menu #partyLeague{--tone:#cedffd;--cut:#523c64;--play:#282d48;--shine:#747df640}
+#screen .cartridge-menu .party-menu-icon{
+ position:relative;grid-column:1/-1;align-self:stretch;width:100%;height:100%;margin:0;border:0;border-radius:0;overflow:hidden;
+ background:linear-gradient(-37deg,transparent 0 24%,#ffffff83 24% 26%,transparent 26% 40%,#ffffff79 40% 41%,transparent 41%),radial-gradient(ellipse at 50% 110%,var(--shine),transparent 68%),var(--tone);
+ box-shadow:inset 0 2px #fff9,inset 0 -3px #171b3345
+}
+#screen .cartridge-menu #partyArena .party-menu-icon{background:repeating-conic-gradient(from 6deg at 48% 75%,#753329 0deg 14deg,#62273a 14deg 26deg);box-shadow:inset 0 -3px #100c2870}
+#screen .cartridge-menu #partyLeague .party-menu-icon{background:linear-gradient(110deg,#ef8590 0%,#f2a9aa 48%,#c0cff0 49%,#72addd 100%);}
+#screen .cartridge-menu .party-menu-icon img{height:99%;width:min(100%,186px);object-fit:contain;filter:drop-shadow(0 2px 1px #23182455);pointer-events:none}
+#screen .cartridge-menu .mode-label{padding:8px 0 9px 8px;min-width:0;display:block}
+#screen .cartridge-menu .party-menu-button small{color:var(--tone);font:900 max(8px,.63rem)/1.2 ui-monospace,monospace;letter-spacing:.045em;display:block}
+#screen .cartridge-menu .party-menu-button b{color:#fff9e7;font-size:clamp(12.5px,3.5vw,18px);line-height:1.27;overflow-wrap:normal;word-break:keep-all}
+#screen .cartridge-menu .party-menu-button em{color:#f4eddb;font-size:clamp(9px,2.65vw,12px);font-style:normal;overflow-wrap:normal;word-break:keep-all;line-height:1.32;margin:3px 0 0}
+#screen .cartridge-menu .mode-arrow{display:grid;place-items:center;align-self:center;margin:0 5px;width:12px;height:18px;color:#fff8e2;font-size:22px;font-weight:900}
+#screen .cartridge-menu .party-menu-button:active{translate:0 3px;box-shadow:0 1px var(--cut),inset 0 1px 2px #111a}
+@media(max-width:380px){
+ #screen .cartridge-menu .mode-cards{gap:8px}
+ #screen .cartridge-menu .party-menu-button{grid-template-columns:minmax(0,1fr)}
+ #screen .cartridge-menu .mode-arrow{display:none}
+ #screen .cartridge-menu .mode-label{padding-inline:6px;}
+}
+/* Anchor the illustration to the art window instead of its intrinsic grid size. */
+#screen .cartridge-menu .party-menu-icon{opacity:1}
+#screen .cartridge-menu .party-menu-icon img{position:absolute;display:block;top:3px;left:5%;width:90%;height:calc(100% - 6px);max-width:none;max-height:none;object-position:center}
+#screen .cartridge-menu .party-menu-button small,#screen .cartridge-menu .party-menu-button em{opacity:1}
