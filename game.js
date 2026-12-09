@@ -17206,7 +17206,7 @@ function startDendenHeadspin(p,humanIndex,runId){
   const gameIndex=GAMES.findIndex(g=>g.key==='dendenHeadspin');
   const frame=document.createElement('iframe'), round=String(runId)+'-'+Math.floor(performance.now());
   frame.title='デンデンのヘッドスピン';
-  frame.style.cssText='display:block;width:min(100%,920px);height:min(760px,var(--party-play-height,calc(100dvh - 75px)));min-height:0;margin:auto;border:0;border-radius:10px;background:#221c2c';
+  frame.className='console-port-frame';
   frame.src='./headspin/?v=record1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
@@ -17232,7 +17232,7 @@ function startDendenRabbitEscape(p,humanIndex,runId){
   const gameIndex=GAMES.findIndex(g=>g.key==='dendenRabbitEscape');
   const frame=document.createElement('iframe'),round='rabbit-'+String(runId)+'-'+Math.floor(performance.now());
   frame.title='ワンハンドラビット・ビート';
-  frame.style.cssText='display:block;width:min(100%,920px);height:min(760px,var(--party-play-height,calc(100dvh - 75px)));min-height:0;margin:auto;border:0;border-radius:10px;background:#221c2c';
+  frame.className='console-port-frame';
   frame.src='./rabbit-escape/?mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
@@ -26768,10 +26768,16 @@ function recordScreen(gameIndex,p,humanIndex,main,sub=""){
     return;
   }
   if(state.freePlay){
-    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card">${imgTag(p,"ready-avatar")}<div class="record-label">${GAMES[gameIndex].title} / SOLO RECORD</div><div class="big-record">${main}</div><div class="record-score100-v204">${score100}<small>/100 pt</small></div>${sub?`<p class="lead">${sub}</p>`:""}<button id="soloReplay" class="primary">同じゲームをもう一度</button><div style="height:8px"></div><button id="soloOther" class="secondary">他のゲームを選ぶ</button><div style="height:8px"></div><button id="soloHome" class="secondary">メインメニューへ</button></div></div>`;
+    const showSoloRecord=()=>{
+    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card">${imgTag(p,"ready-avatar")}<div class="record-label">${GAMES[gameIndex].title} / SOLO RECORD</div><div class="big-record">${main}</div><div class="record-score100-v204">${score100}<small>/100 pt</small></div>${sub?`<p class="lead">${sub}</p>`:""}<button id="soloReplay" class="primary">同じゲームをもう一度</button><div style="height:8px"></div><button id="soloOther" class="secondary">他のゲームを選ぶ</button><div style="height:8px"></div>${window.MobChampionStudio?'<button id="soloWallpaper" class="console-wallpaper-key" type="button">プレイ記念の壁紙を作る</button><div style="height:8px"></div>':''}<button id="soloHome" class="secondary">メインメニューへ</button></div></div>`;
     document.getElementById("soloReplay").addEventListener("click",()=>startFreeGame(gameIndex));
     document.getElementById("soloOther").addEventListener("click",chooseAnotherPartyGame);
     document.getElementById("soloHome").addEventListener("click",renderHome);
+    document.getElementById("soloWallpaper")?.addEventListener("click",()=>window.MobChampionStudio.open({
+      screen,esc,members:[p],teamName:p.name,competition:GAMES[gameIndex].title,
+      edition:'record',recordNote:score100+' / 100 pt',done:()=>{showSoloRecord();gameTop();}
+    }));
+    };showSoloRecord();
     return;
   }
   if(leagueRoundDone&&state.leagueHideScores){screen.innerHTML='<div class="ready-wrap"><div class="ready-card human-banner">'+imgTag(p,'ready-avatar')+'<h2>記録を封印しました</h2><div class="big-record">？？？</div><p>勝者発表で両者のポイントを公開します。</p><button id="nextHuman" class="primary">次へ</button></div></div>';document.getElementById('nextHuman').addEventListener('click',()=>humanReady(gameIndex,humanIndex+1),{once:true});return;}
