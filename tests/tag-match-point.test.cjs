@@ -88,3 +88,39 @@ test('new setup exposes exactly two formats, shows five candidates, and reload p
  assert.equal(saved.history.length,1);assert.equal(saved.scores.L0,26);
  assert.match(screen.innerHTML,/GAME 1 結果発表/);
 });
+
+test('rank result shows only human-team tickets and their actual separate bonuses after resuming',()=>{
+ const nodes=new Map(),css={add(){},toggle(){}};
+ const screen={innerHTML:'',getBoundingClientRect:()=>({top:70}),querySelector(id){
+   if(!nodes.has(id))nodes.set(id,{style:{setProperty(){}},classList:css,insertAdjacentHTML(){}});
+   return nodes.get(id);
+ },querySelectorAll(){return []}};
+ const players=teams().flatMap((t,i)=>t.members.map((id,j)=>({
+   id,name:i===0?['モブマニー','モブコドラ'][j]:'CPU '+i+' ＆ '+j,img:'test.png',cpu:i!==0||j===1,
+ })));
+ const s=create(),result=play(s,[[0,96,78],[1,98,67]],rng());
+ assert.equal(result.record.teamPoints.t0,174);
+ assert.deepEqual(result.record.rankDetails.t0,{rank:1,rankPoints:12,bonus:11,earned:23});
+ s.pendingResult=result;
+ let stored=JSON.stringify({version:2,league:s,players});
+ const window={MobPartyCore:Core,MobPartyLeague:L,MobRandomGames:Draw,localStorage:{setItem:(_k,v)=>{stored=v},getItem:()=>stored}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../party-league-ui'),'utf8'),{window,Math});
+ const ui=window.MobPartyLeagueUI.create({screen,esc:String,clear(){},top(){},beep(){},home(){},pool:()=>pool,title:String,configure(){}});
+ ui.setup();screen.querySelector('#leagueResume').onclick();
+ assert.match(screen.innerHTML,/GAME 1 結果発表/);
+ screen.querySelector('#leagueNext').onclick();
+ const cards=[...screen.innerHTML.matchAll(/<section class="league-player-breakdown".*?<\/section>/gs)].map(x=>x[0]);
+ assert.equal(cards.length,1);
+ assert.match(cards[0],/モブマニー ＆ モブコドラ/);
+ assert.match(cards[0],/174<\/strong>点/);
+ assert.match(cards[0],/1位<\/strong> · 順位ポイント.*?\+12<\/strong>pt/s);
+ assert.match(cards[0],/モブマニー <b>\+7pt<\/b>.*?モブコドラ <b>\+4pt<\/b>/s);
+ assert.match(cards[0],/このゲームで合計.*?<strong>23<small>pt<\/small>/s);
+ assert.doesNotMatch(cards[0],/CPU/);
+ assert.match(screen.innerHTML,/CPU 1/);
+ assert.match(screen.innerHTML,/174点/);
+ screen.querySelector('#leagueNext').onclick();screen.querySelector('#leagueNext').onclick();
+ assert.match(screen.innerHTML,/ステージチーム総合/);
+ assert.doesNotMatch(screen.innerHTML,/league-player-breakdown/);
+ assert.equal(JSON.parse(stored).league.scores.t0,23);
+});

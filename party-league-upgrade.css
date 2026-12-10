@@ -148,3 +148,27 @@
   #screen .league-opening .league-roster-portraits{min-block-size:64px}
   #screen .league-opening .league-roster-portraits img{height:64px}
 }
+
+/* Match-point results: a player-only scoring ticket above the round standings. */
+#screen .tag-league .league-player-breakdown{
+  position:relative;isolation:isolate;display:grid;gap:.65rem;margin:.8rem 0 1rem;padding:.75rem;
+  color:#fff4df;background:repeating-linear-gradient(128deg,#252f4d 0 14px,#283452 14px 16px,#252f4d 16px 28px);
+  border:2px solid #f0bc71;border-radius:16px;box-shadow:0 4px 0 #141d35,0 0 0 1px #151d33;
+}
+#screen .tag-league .league-breakdown-head{display:flex;align-items:center;gap:.35rem;min-width:0}
+#screen .tag-league .league-breakdown-head img{flex:0 0 clamp(27px,8vw,44px);width:clamp(27px,8vw,44px);height:44px;object-fit:contain}
+#screen .tag-league .league-breakdown-head div{min-width:0;padding-inline-start:.15rem}
+#screen .tag-league .league-breakdown-head small{display:block;color:#ffe8b4;font-size:.69rem;line-height:1.4}
+#screen .tag-league .league-breakdown-head h2{margin:0;color:#fff9e9;font-size:clamp(.9rem,4vw,1.15rem);line-height:1.35;overflow-wrap:anywhere}
+#screen .tag-league .league-breakdown-ledger{display:grid;gap:0;margin:0;padding:.1rem .65rem;background:#111b30;border-radius:10px;color:#fff4df}
+#screen .tag-league .league-breakdown-ledger div{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem;padding:.42rem 0;border-block-end:1px dashed #65738d}
+#screen .tag-league .league-breakdown-ledger .league-breakdown-bonus{border:0;display:grid;grid-template-columns:minmax(0,1fr)}
+#screen .tag-league .league-breakdown-ledger dt{font-size:.82rem;line-height:1.4;color:#f7f1e8}
+#screen .tag-league .league-breakdown-ledger dd{margin:0;color:#d0fff2;font-size:.88rem;font-variant-numeric:tabular-nums}
+#screen .tag-league .league-breakdown-bonus dd{display:flex;flex-wrap:wrap;gap:.25rem .45rem}
+#screen .tag-league .league-breakdown-bonus span{display:inline-flex;flex-wrap:wrap;gap:.2em .4em;align-items:baseline;padding:.2rem .38rem;border-radius:.35rem;color:#fff7e6;background:#30446a}
+#screen .tag-league .league-breakdown-bonus b{color:#bdffeb;white-space:nowrap}
+#screen .tag-league .league-breakdown-total{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.18rem .4rem;padding:.25rem .4rem;background:#ffdc86;color:#241932;border-radius:9px;font-size:.84rem;font-weight:850}
+#screen .tag-league .league-breakdown-total strong{font-size:clamp(1.5rem,7vw,2.15rem);line-height:1;color:#241932;font-variant-numeric:tabular-nums}
+#screen .tag-league .league-breakdown-total small{margin-inline-start:.15em;color:#241932;font-size:.55em}
+#screen .tag-league p.league-breakdown-note{margin:0;color:#ffe8b4;font-size:.75rem}
