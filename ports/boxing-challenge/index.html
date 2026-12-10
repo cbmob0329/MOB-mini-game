@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#151d30">
+<title>モブデンデン、ボクシングに挑戦</title>
+<link rel="stylesheet" href="./style.css?v=boxing-2">
+<script src="./rules.js?v=boxing-1" defer></script>
+<script src="./game.js?v=boxing-2" defer></script>
+</head>
+<body>
+<main class="boxing" data-phase="boot">
+  <header>
+    <span class="ticket">MOB BOXING <b>×</b> PARTY</span>
+    <span id="progress" class="progress">01 <span>ミット</span> / 02 <span>試合</span></span>
+    <button id="audio" class="sound" type="button" aria-label="効果音" aria-pressed="true">音あり</button>
+  </header>
+  <section class="stage" aria-label="ボクシングのステージ">
+    <canvas id="ring" width="480" height="320" aria-label="モブデンデン対モブラプチー"></canvas>
+    <div class="gym" aria-hidden="true"></div>
+    <div id="targets" aria-label="ミットの練習"></div>
+    <div id="particles" aria-hidden="true"></div>
+    <div id="strip" aria-hidden="true"><i></i></div>
+    <div id="names" hidden><span>デンデン</span><b>VS</b><span>ラプチー</span></div>
+    <div id="slate" class="slate" hidden>
+      <span id="kicker" class="eyebrow"></span>
+      <strong id="headline"></strong>
+      <p id="desc"></p>
+    </div>
+    <div id="countdown" class="countdown" hidden><b>ミットをタップ！</b><strong id="count" aria-hidden="true">3</strong></div>
+    <div id="fightcue" class="fightcue" hidden aria-hidden="true"></div>
+    <section class="result" id="result" hidden aria-label="得点発表">
+      <div id="stamp" class="stamp">OFFICIAL SCORE</div>
+      <p id="verdict"></p>
+      <div id="reels" class="reels" aria-hidden="true"><b>0</b><b>0</b><b>0</b><span>点</span></div>
+      <p id="result-note" class="result-note"></p>
+    </section>
+  </section>
+  <footer>
+    <span id="footer-caption" class="footer-caption" aria-live="polite">モブデンデン、ボクシングに挑戦</span>
+    <button type="button" id="next" class="action" hidden><span>ミット練習へ</span></button>
+  </footer>
+</main>
+</body>
+</html>

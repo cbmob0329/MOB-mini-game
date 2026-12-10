@@ -2,8 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const fx=require('../party-gameplay-fx.js'),host=require('../party-five-v9-host.js'),root=path.resolve(__dirname,'..');
 const script=fs.readFileSync(path.join(root,'game.js'),'utf8');
 const games=vm.runInNewContext(script.slice(script.indexOf('const GAMES=['),script.indexOf('function tagRacerIndex'))+';activeGameIndices().map(i=>GAMES[i])',{window:{MobPartyFiveV9Host:host}});
-test('all 100 active titles have an explicit family in display order',()=>{
- assert.equal(games.length,100);assert.equal(fx.families.length,100);assert.equal(new Set(fx.families).size,9);
+test('all 101 active titles have an explicit family in display order',()=>{
+ assert.equal(games.length,101);assert.equal(fx.families.length,101);assert.equal(new Set(fx.families).size,9);
  assert.equal(games.every((g,i)=>g.catalogNo===i+1&&fx.group(g)===fx.families[i]),true);
  assert.equal(fx.group(games.find(g=>g.key==='swimmingMob')),'water');
  assert.equal(fx.group(games.find(g=>g.key==='dendenHeadspin')),'beat');

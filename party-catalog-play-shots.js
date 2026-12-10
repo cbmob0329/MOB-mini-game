@@ -30,6 +30,7 @@ window.MobPartyCoverShots=Object.freeze({
   "mobRacePredict": "assets/catalog-play/mobRacePredict.webp",
   "mobFoodFlash": "ports/food-flash/assets/mural-denden.webp",
   "dendenDorayakiRace": "ports/dorayaki-race/assets/home.webp",
+  "dendenMiniBoxing": "ports/boxing-challenge/assets/skill-straight-approved.webp",
   "toyOnOff": "assets/catalog-play/toyOnOff.webp",
   "amidakujiMob": "assets/catalog-play/amidakujiMob.webp",
   "mobDice": "assets/catalog-play/mobDice.webp",

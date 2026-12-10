@@ -4,6 +4,7 @@ const RETIRED=["summonMaster","plushCatcher","heroMaybe","planetEnergy","catcher
 const ALLOWED=[
   {no:186,key:'mobFoodFlash',title:'モブカフェ 動体視力'},
   {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース'},
+  {no:188,key:'dendenMiniBoxing',title:'モブデンデン、ボクシングに挑戦'},
   {
     "no": 1,
     "key": "reaction",

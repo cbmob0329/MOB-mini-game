@@ -38,7 +38,7 @@
     santaClausMob:'craft', juiceArcadeMob:'craft', rallyArcadeMob:'sport', potteryArcadeMob:'craft',
     galaxyArcadeMob:'space', lockArcadeMob:'brain', shieldArcadeMob:'impact', dockingArcadeMob:'space',
     cargoArcadeMob:'craft', chargeJumpV9Mob:'air', clockworkV9Mob:'beat', halfFeastV9Mob:'craft',
-    dendenHeadspin:'beat', dendenRabbitEscape:'beat', mobFoodFlash:'brain', dendenDorayakiRace:'sport',
+    dendenHeadspin:'beat', dendenRabbitEscape:'beat', mobFoodFlash:'brain', dendenDorayakiRace:'sport', dendenMiniBoxing:'impact',
   });
   const families=Object.values(familyByGame);
   // Native live indicators only; not substring guessing, result screens, HP, estimates, or controls.

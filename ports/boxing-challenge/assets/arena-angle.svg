@@ -1,0 +1,22 @@
+<svg viewBox="0 0 480 254" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#161d34"/><stop offset="1" stop-color="#3c3757"/></linearGradient>
+ <linearGradient id="mat" x2="0" y2="1"><stop stop-color="#597da2"/><stop offset="1" stop-color="#83a3b6"/></linearGradient>
+ <pattern id="tiles" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 0h36v18H0z" fill="#2e3450"/><path d="M0 0h36M0 0v18" stroke="#414861"/></pattern>
+ <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0M0 0l8 8" stroke="#6392a718" stroke-width="1"/></pattern>
+</defs>
+<path fill="url(#wall)" d="M0 0h480v254H0z"/><path fill="url(#tiles)" d="M0 65h480v189H0z"/>
+<path fill="#282d48" d="M0 40h480v25H0z"/><path fill="#664b62" d="M0 51h480v4H0z"/>
+<path d="M36 19h57m294 0h57" stroke="#dda658" stroke-width="3" stroke-linecap="round"/><path d="M36 23h41m326 0h41" stroke="#b682a0" stroke-linecap="round"/>
+<g fill="#4b6382" stroke="#151f35" stroke-width="2"><path d="M17 89h23v22H17zM446 92h19v33h-19z"/><path d="M9 130h31v28H9zM450 146h27v14h-27z"/></g>
+<g fill="#8397b1"><path d="M18 89h22v3H18zM449 92h16v3h-16zM9 130h31v3H9zM449 146h27v3h-27z"/></g>
+<path fill="#15182b" d="M35 183h410l18 31H17z"/><path fill="#17253c" stroke="#172238" stroke-width="3" d="M76 54h328l43 138v13l-15 12H48l-15-12v-13z"/>
+<path fill="#4d507d" d="M36 192h408v12l-13 10H49l-13-10z"/><path fill="#78789c" d="M55 199h370v4H55z"/>
+<path fill="url(#mat)" stroke="#a7c1c7" stroke-width="2" d="M77 56h326l42 137H35z"/><path fill="url(#mesh)" d="M79 58h322l41 133H38z"/>
+<path fill="none" stroke="#bad0d5" stroke-width="1.2" d="M95 63h290l35 120H60z"/>
+<path d="M240 98l25 17-8 27h-34l-8-27z" fill="#426687" opacity=".52"/><text x="240" y="127" font-size="13" font-family="sans-serif" text-anchor="middle" font-weight="900" fill="#c6dce1" opacity=".7">MOB</text>
+<g fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M75 44h330l43 137H32z" stroke="#e9aabd"/><path d="M75 48h330l43 137H32z" stroke="#e8dce1"/><path d="M75 52h330l43 137H32z" stroke="#a8bddf"/></g>
+<g stroke="#22263e" stroke-width="2"><path d="M68 41h12v22H68zM27 177h13v19H27z" fill="#ed6485"/><path d="M400 41h12v22h-12zM440 177h13v19h-13z" fill="#58b6ed"/></g>
+<path fill="#f1c573" d="M199 12h82l-4 18h-74z"/><text x="240" y="24" text-anchor="middle" font-size="9" font-weight="900" fill="#332440" font-family="sans-serif">MOB LOCAL GYM</text>
+<path fill="#606482" d="M100 235h280v2H100z"/><path fill="#252739" d="M144 209h192v7H144z"/><text x="240" y="209" text-anchor="middle" font-size="6" font-weight="900" fill="#d1bfd2" font-family="sans-serif">MOB BOXING</text>
+</svg>

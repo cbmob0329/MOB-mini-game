@@ -479,7 +479,8 @@ GAMES.push({no:184,key:'dendenHeadspin',title:'デンデンのヘッドスピン
 GAMES.push({no:185,key:'dendenRabbitEscape',title:'ワンハンドラビット・ビート',sub:'線を合わせて片手ジャンプ。成功するほど難しくなる。',legacy:307});
 GAMES.push(
   {no:186,key:'mobFoodFlash',title:'モブカフェ 動体視力',sub:'3秒連打でシャッターを開け、飛んでくる料理2品を見極める。解答は15秒。最高100点',legacy:308,sitePort:'food-flash'},
-  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース',sub:'タップで2段ジャンプ。どら焼き80個、1個2.5点（最大90点）＋ゴール10点',legacy:309,sitePort:'dorayaki-race'}
+  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース',sub:'タップで2段ジャンプ。どら焼き80個、1個2.5点（最大90点）＋ゴール10点',legacy:309,sitePort:'dorayaki-race'},
+  {no:188,key:'dendenMiniBoxing',title:'モブデンデン、ボクシングに挑戦',sub:'8秒間ミットをタップ。試合はオート進行。得点は試合後のスロットで発表！',legacy:310,sitePort:'boxing-challenge'}
 );
 const RETIRED_GAME_KEYS=new Set(GAMES.filter(g=>[18,19,21,23,25,28,39,42,48,50,51,53,55,59,60,63,65,67,68,70,72,78,81,82,92,147,150,159,160].includes(g.no)).map(g=>g.key));
 for(const key of ["heroMaybe","planetEnergy","catcherExtremeMob","mobTrain","wizardMob","bossDuel","mobMisfortune","mobMusou","hurdleRun","pkKicker","bowlingMob","billiardsBattleRoyale","linkedCartBlast","soloCartBlast","tokotokoCatcher","rocketPunch","flagRaise","flyingCarpet","senryobakoMob","sphereMob","cheerLeaderMob","fireworkStandMob","findMob","dontBreakBlocksMob","electricMaze2","truckHaulMob","mathChallengeMob","colorTrapMob","elevatorMob","cashierMob","coinPusherMob","colorBridgeParty","archeryArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"])RETIRED_GAME_KEYS.add(key);
@@ -17256,10 +17257,13 @@ function startSitePort(def,p,humanIndex,runId){
   gameFit();
   const gameIndex=GAMES.indexOf(def),frame=document.createElement('iframe');
   const round=String(runId)+'-'+Math.floor(performance.now());
-  const type=def.sitePort==='food-flash'?'mob-food-flash-result-v1':'mob-dorayaki-race-result-v1';
+  const resultTypes={'food-flash':'mob-food-flash-result-v1','dorayaki-race':'mob-dorayaki-race-result-v1','boxing-challenge':'mob-boxing-challenge-result-v1'};
+  const type=resultTypes[def.sitePort];
+  if(!type)return;
   frame.title=def.title;
   frame.className='console-port-frame';
-  frame.src='./ports/'+def.sitePort+'/?v=mob-port1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
+  const portVersion=def.sitePort==='boxing-challenge'?'boxing-2':'mob-port1';
+  frame.src='./ports/'+def.sitePort+'/?v='+portVersion+'&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let submitted=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
   function receive(event){
@@ -17272,6 +17276,13 @@ function startSitePort(def,p,humanIndex,runId){
       const bonus=d.correct!==2?0:d.elapsed<=2000?30:d.elapsed<=3000?20:0;
       expected=Math.max(0,d.correct*25+d.taps+bonus-5*d.misses);
       note='正解 '+d.correct+'/2品 ／ 連打 '+d.taps+'点 ／ 早押し '+bonus+'点'+(d.misses?' ／ ミス −'+(d.misses*5)+'点':'');
+    }else if(def.sitePort==='boxing-challenge'){
+      const E=window.MobMiniBoxing;
+      expected=E?.verify(d.seed,d.hits);
+      if(expected==null)return;
+      const match=E.decision(expected);
+      if(d.verdict!==match.key||d.duration!==match.duration)return;
+      note=match.title+' ／ ミット '+d.hits.length+'回';
     }else{
       if(!int(d.count,0,80)||!int(d.elapsed,1,20000)||typeof d.cleared!=='boolean')return;
       expected=Math.min(90,Math.round(d.count*2.5))+(d.cleared?10:0);
