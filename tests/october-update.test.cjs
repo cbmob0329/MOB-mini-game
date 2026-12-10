@@ -3,7 +3,7 @@ test('centered crane gauges can catch all 35, off-center settings reduce the hau
 test('curling collision transfers momentum and separates two stones',()=>{const stones=[{x:100,y:200,vx:0,vy:-200},{x:100,y:160,vx:0,vy:0}];for(let i=0;i<10;i++)balance.curlStep(stones,.01,300,400);assert.ok(stones[1].y<160);assert.ok(stones[1].vy<0);assert.ok(Math.hypot(stones[0].x-stones[1].x,stones[0].y-stones[1].y)>=31.9);});
 test('retired choices are absent in every current league candidate set',()=>{for(const key of [...D.ALLOWED.map(g=>g.key),...L.TAG,...L.CATCHERS,...L.TAG_TENTH_CHOICES])assert.ok(!D.RETIRED.includes(key),key);});
 
-test('card event intervals are mutually exclusive 10/20/30 percent',()=>{for(const [r,want]of [[0,'extra'],[.099,'extra'],[.1,'mob'],[.299,'mob'],[.3,'premium'],[.599,'premium'],[.6,null],[.999,null]])assert.equal(balance.cardEvent(()=>r),want);});
+test('card event intervals are mutually exclusive 7/0.3/1.2 percent',()=>{for(const [r,want]of [[0,'extra'],[.0699,'extra'],[.07,'mob'],[.0729,'mob'],[.073,'premium'],[.0849,'premium'],[.085,null],[.999,null]])assert.equal(balance.cardEvent(()=>r),want);});
 test('even perfect CPU bomb scores retain human-scale timing error',()=>{const E=require('../party-league-events.js');for(const score of [0,50,90,100])for(const r of [0,.1,.5,.999]){const record=E.cpuBombRecord(score,()=>r);assert.ok(record.error>=15);assert.ok(Number.isInteger(record.elapsed));}});
 
 test('merge refill has an eight percent lucky level three without exceeding it',()=>{for(const [r,want]of [[0,1],[.619,1],[.62,2],[.919,2],[.92,3],[.999,3]])assert.equal(balance.mergeSpawnLevel(()=>r),want);});

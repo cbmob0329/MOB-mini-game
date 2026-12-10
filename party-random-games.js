@@ -1,7 +1,9 @@
 /* User-approved displayed game numbers. Never legacy indices. */
 (function(root){'use strict';
-const RETIRED=["heroMaybe","planetEnergy","catcherExtremeMob","mobTrain","wizardMob","bossDuel","mobMisfortune","mobMusou","hurdleRun","pkKicker","bowlingMob","billiardsBattleRoyale","linkedCartBlast","soloCartBlast","tokotokoCatcher","rocketPunch","flagRaise","flyingCarpet","senryobakoMob","sphereMob","cheerLeaderMob","fireworkStandMob","findMob","dontBreakBlocksMob","electricMaze2","truckHaulMob","mathChallengeMob","colorTrapMob","elevatorMob","cashierMob","coinPusherMob","colorBridgeParty","archeryArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob","battleRoyaleMob","ringToss3DMob","homeRun3DMob","puttGolf3DMob","freeThrow3DMob","curling3DMob","punchMachine3DMob","coinPusher3DMob","blackjack3DMob","skiJump3DMob","craneGame3DMob","giantHammer3DMob","shotPut3DMob","rescueHeli3DMob","submarine3DMob","foodCatch3DMob","buildingClimb3DMob","mazeBall3DMob"];
+const RETIRED=["summonMaster","plushCatcher","heroMaybe","planetEnergy","catcherExtremeMob","mobTrain","wizardMob","bossDuel","mobMisfortune","mobMusou","hurdleRun","pkKicker","bowlingMob","billiardsBattleRoyale","linkedCartBlast","soloCartBlast","tokotokoCatcher","rocketPunch","flagRaise","flyingCarpet","senryobakoMob","sphereMob","cheerLeaderMob","fireworkStandMob","findMob","dontBreakBlocksMob","electricMaze2","truckHaulMob","mathChallengeMob","colorTrapMob","elevatorMob","cashierMob","coinPusherMob","colorBridgeParty","archeryArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob","battleRoyaleMob","ringToss3DMob","homeRun3DMob","puttGolf3DMob","freeThrow3DMob","curling3DMob","punchMachine3DMob","coinPusher3DMob","blackjack3DMob","skiJump3DMob","craneGame3DMob","giantHammer3DMob","shotPut3DMob","rescueHeli3DMob","submarine3DMob","foodCatch3DMob","buildingClimb3DMob","mazeBall3DMob"];
 const ALLOWED=[
+  {no:186,key:'mobFoodFlash',title:'モブカフェ 動体視力'},
+  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース'},
   {
     "no": 1,
     "key": "reaction",

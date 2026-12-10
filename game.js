@@ -477,9 +477,16 @@ GAMES.push(...window.MobPartyFiveV9Host.entries.map(row=>({...row})));
 // V11.18 — 廃止ゲーム / 大会のみ除外
 GAMES.push({no:184,key:'dendenHeadspin',title:'デンデンのヘッドスピン',sub:'ゲージ３本を中央で止めよう。100周で100点！',legacy:306});
 GAMES.push({no:185,key:'dendenRabbitEscape',title:'ワンハンドラビット・ビート',sub:'線を合わせて片手ジャンプ。成功するほど難しくなる。',legacy:307});
+GAMES.push(
+  {no:186,key:'mobFoodFlash',title:'モブカフェ 動体視力',sub:'3秒連打でシャッターを開け、飛んでくる料理2品を見極める。解答は15秒。最高100点',legacy:308,sitePort:'food-flash'},
+  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース',sub:'タップで2段ジャンプ。どら焼き80個、1個2.5点（最大90点）＋ゴール10点',legacy:309,sitePort:'dorayaki-race'}
+);
 const RETIRED_GAME_KEYS=new Set(GAMES.filter(g=>[18,19,21,23,25,28,39,42,48,50,51,53,55,59,60,63,65,67,68,70,72,78,81,82,92,147,150,159,160].includes(g.no)).map(g=>g.key));
 for(const key of ["heroMaybe","planetEnergy","catcherExtremeMob","mobTrain","wizardMob","bossDuel","mobMisfortune","mobMusou","hurdleRun","pkKicker","bowlingMob","billiardsBattleRoyale","linkedCartBlast","soloCartBlast","tokotokoCatcher","rocketPunch","flagRaise","flyingCarpet","senryobakoMob","sphereMob","cheerLeaderMob","fireworkStandMob","findMob","dontBreakBlocksMob","electricMaze2","truckHaulMob","mathChallengeMob","colorTrapMob","elevatorMob","cashierMob","coinPusherMob","colorBridgeParty","archeryArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"])RETIRED_GAME_KEYS.add(key);
 for(const g of GAMES)if((/3d/i.test(g.key)&&g.key!=='bowling3DMob')||/FPS/.test(g.title))RETIRED_GAME_KEYS.add(g.key);
+// Keep old slots and records readable without ever reusing their game IDs.
+RETIRED_GAME_KEYS.add('summonMaster');
+RETIRED_GAME_KEYS.add('plushCatcher');
 const TOURNAMENT_EXCLUDED_KEYS=new Set(['battleRoyaleMob','killLeaderMob','alienBattleMob','minorityMob','focusBombMob']);
 const UNIVERSAL_GAME_KEYS=new Set(['catcherExtremeMob','tableclothPull','bombPassMob','obstacleRaceMob','sphereMob','frontFlipMob','swimmingMob','cheerLeaderMob','zeroOrHundredMob','fireworkStandMob','poiGameMob','cleaningMob','findMob','ohajikiMob','dontBreakBlocksMob','ohajikiShootMob','electricMaze2','truckHaulMob','fishingMob','othelloOneMoveMob','gomokuOneMoveMob','mathChallengeMob','colorTrapMob','reverseJankenMob','mergeMob','parkingEscapeMob','elevatorMob','cashierMob','coinPusherMob','survivorMob','ringToss3DMob','bowling3DMob','homeRun3DMob','puttGolf3DMob','freeThrow3DMob','curling3DMob','punchMachine3DMob','coinPusher3DMob','blackjack3DMob','skiJump3DMob','craneGame3DMob','giantHammer3DMob','shotPut3DMob','rescueHeli3DMob','submarine3DMob','foodCatch3DMob','buildingClimb3DMob','mazeBall3DMob','deathGameChallenge']);
 for(const g of GAMES)if(RETIRED_GAME_KEYS.has(g.key))g.removed=true;
@@ -612,7 +619,7 @@ function freshState(){
     playStyle:null,
     playlist:[],
     roundIndex:0,
-    records:{...Object.fromEntries(window.MobPartyFiveV9Host.entries.map(({key})=>[key,{}])),dendenHeadspin:{},dendenRabbitEscape:{},catcherExtremeMob:{},
+    records:{...Object.fromEntries(GAMES.filter(g=>g.fiveV9||g.sitePort).map(({key})=>[key,{}])),dendenHeadspin:{},dendenRabbitEscape:{},catcherExtremeMob:{},
       galaxyArcadeMob:{},archeryArcadeMob:{},lockArcadeMob:{},shieldArcadeMob:{},dockingArcadeMob:{},cargoArcadeMob:{},pancakeArcadeMob:{},firehoseArcadeMob:{},discArcadeMob:{},juiceArcadeMob:{},rallyArcadeMob:{},potteryArcadeMob:{},bananaBoatMob:{},warpedWallMob:{},santaClausMob:{},minorityMob:{},focusBombMob:{},colorBridgeParty:{},treasureEscapeParty:{},treasureRuneParty:{},treasureDuoParty:{},reaction:{},memory:{},puzzle:{},launch:{},stack:{},breakdance:{},
       factory:{},catcher:{},tidy:{},ski:{},slot:{},rope:{},pk:{},cut:{},climb:{},errand:{},dontHitMob:{},mobStop:{},overlap:{},shutter:{},darts:{},parachute:{},mobCount:{},brake:{},feint:{},bomb:{},overlapMaster:{},jumpingMob:{},heroMaybe:{},popularGame:{},planetEnergy:{},painter:{},bikeJump:{},trampoline:{},mobTrain:{},giantMob:{},wizardMob:{},brawlerMob:{},summonerMob:{},blackjackMob:{},mobIssen:{},crowEscape:{},dancingMob:{},guardianMob:{},mob50m:{},sniperMob:{},mobRacePredict:{},mobRocket:{},bossDuel:{},plushCatcher:{},toyOnOff:{},dodgeballMob:{},amidakujiMob:{},katanaSmith:{},homeRunMob:{},mobMisfortune:{},aimMob:{},mobDice:{},mobCombo:{},electricMaze:{},cardShop:{},
         bungeeMob:{},waterSlide:{},
@@ -1911,7 +1918,7 @@ const MOB_CUP_ROUNDS=[
   {round:17,key:'tokotokoCatcher',event:'ポイント倍！',desc:'トコトコモブくんキャッチャー / 全チーム×2！'},
   {round:18,key:'reaction',event:'ポイント倍！',desc:'モブくんの反射神経 / 全チーム×2！'},
   {round:19,key:'catcher',event:'ポイント倍！',desc:'モブくんキャッチャー / 全チーム×2！'},
-  {round:20,key:'plushCatcher',type:'finalPlush',event:'最終決戦！',desc:'ぬいぐるみ1回勝負！ 選んだ100・80・65点を獲得！'}
+  {round:20,key:'dendenDorayakiRace',type:'standard',event:'最終決戦！',desc:'どら焼きを集めてゴールへ！ 4人分の得点で勝負。'}
 ];
 
 function mobCupGameIndex(key){return GAMES.findIndex(g=>g.key===(RETIRED_GAME_KEYS.has(key)?'reaction':key))}
@@ -2029,14 +2036,6 @@ function finishMobCupGame(gameIndex){
   if(cup.phase==='split16'){finishMobCupSplit16Slot(gameIndex);return}
   let scores=mobCupBaseTeamScores(gameIndex);
   const r=cup.round;
-  if(r===20){
-    scores={};
-    MOB_CUP_KEYS.forEach(k=>{
-      scores[k]=MOB_CUP_FULL_TEAMS[k].reduce((sum,id)=>{
-        return sum+(Number(state.records.plushCatcher[id])||0);
-      },0);
-    });
-  }
   if([1,17,18,19].includes(r))MOB_CUP_KEYS.forEach(k=>scores[k]*=2);
   if(r===4){
     const gameTop4=mobCupRankScores(scores).slice(0,4).map(x=>x.key);
@@ -2044,7 +2043,7 @@ function finishMobCupGame(gameIndex){
     MOB_CUP_KEYS.forEach(k=>{if(gameTop4.includes(k))scores[k]*=2});
   }
   if(r===10){renderMobCupDiceBonus(scores);return}
-  mobCupCommitRound(scores,r===20?'ぬいぐるみ1回勝負の獲得点':r===4?`このゲームの獲得ポイント上位4チーム（${cup.round4Top4.map(k=>`TEAM ${k}`).join(' / ')}）だけ×2`:'');
+  mobCupCommitRound(scores,r===20?'どら焼きレース4人分の獲得点':r===4?`このゲームの獲得ポイント上位4チーム（${cup.round4Top4.map(k=>`TEAM ${k}`).join(' / ')}）だけ×2`:'');
 }
 function mobCupCommitRound(scores,note='',extraHtml=''){
   const cup=state.mobCup;const r=cup.round;
@@ -2085,7 +2084,7 @@ function finishMobCupRepresentative(gameIndex){
   mobCupResetModeFull();mobCupCommitRound(scores,'代表1名の100点換算スコア×4（4人分）');
 }
 function startMobCupTagRound(def){
-  const cup=state.mobCup;cup.tag={gamePos:0,keys:['summonMaster','mobSpeedRacer'],totals:Object.fromEntries(MOB_CUP_KEYS.map(k=>[k,0])),details:[],multiplier:def.type==='tagDouble'?2:1};
+  const cup=state.mobCup;cup.tag={gamePos:0,keys:['mobFoodFlash','mobSpeedRacer'],totals:Object.fromEntries(MOB_CUP_KEYS.map(k=>[k,0])),details:[],multiplier:def.type==='tagDouble'?2:1};
   renderMobCupTagPick();
 }
 function renderMobCupTagPick(){
@@ -2985,14 +2984,14 @@ function renderModeLobby(){
   });
 }
 
-const OCTOBER_RULES={"reaction":["MOBの文字が出た瞬間タップ。フライングに注意！","0.150秒以下で100点、0.300秒で50点。"],"puzzle":["1〜7を小さい順にタップ。7を消した瞬間のタイムで採点。","1.5秒以下で100点、3秒で75点。6秒以上で0点。"],"breakdance":["4択には必ず正解の1990が2つあります。どちらかを選ぶと次の問題へ。","16周で100点。5連続正解で1周ボーナス。"],"heroMaybe":["4択には必ずプラスの選択肢が2つあります。どちらかを選んで勇者を育てよう。","13秒の合計パワーを採点。"],"catcher":["38体のフィギュアを3回のクレーン操作で狙います。","1体4点、25体以上で100点。"],"catcherExtremeMob":["35体・1回勝負。大きさ→アーム幅→強さを順にSTOP。","各ゲージの中央の白線で止めると最大。3つとも中央なら35体すべてを狙えます。","つかむ操作は自動。35体で100点、結果はタップで進みます。"],"pk":["5本のシュートを左右に動いて止めます。","最初はゆっくり、1本ごとに速くなります。1本20点、5本で100点。"],"cut":["指定の割合を残すように切る1回勝負。","ぴったりで100点。誤差1%につき8点減点。"],"giantMob":["1秒ぴったりでタップ。時計の上部の赤線が1秒の位置です。","誤差が大きいとエネルギーが減少。18棟破壊で100点。"],"mobIssen":["落ちてくる丸太の中央を狙って一閃。1回勝負。","中心ぴったりで100点。中心から離れるほど減点。"],"plushCatcher":["100点・80点・65点の巨大ぬいぐるみがゆっくり歩きます。事前選択はありません。","左右ボタンでアームを移動し、狙うぬいぐるみに降下。つかむ瞬間の位置で判定する1回勝負。","成功で選んだぬいぐるみの点数、失敗で0点。"],"cardShop":["通常6枚。イベント発生時は種類を秘密にして開封！","10%で1枚追加、20%で全部MOB、30%でMOBとURのみ。残り40%は通常。","合計ポイントがスコアです。上限100点。"],"curlingMob":["方向とパワーを決める3投勝負。","石同士は衝突して押し合います。最後に止まった3個の位置の平均点で採点。"],"iaidoMaster":["合図が出た瞬間にタップする1人との居合勝負。","0.190秒以下で100点、0.300秒で80点。以降は遅れるほど減点。フライングは0点。"],"mobPinball":["落ちるボールが10ポイントのコインに触れると獲得。","最後のスロットの点数にコインを加算。上限100点。"],"ropeSwingMob":["最後のロープからの着地だけの1回勝負。","タップで手を離し、遠くへ着地しよう。190mで75点、230mで100点。"],"swimmingMob":["左右を交互に押して加速。30mごとに赤ラインが現れます。","沈むボタンを長押しすると潜水しながら前進し、赤ラインを回避できます。","離すと浮上。10秒の距離を競い、120mで100点。"],"zeroOrHundredMob":["通常は0・100の2択。3秒以内に入口を選ぼう。","50%の確率でボーナスタイム！ 0が1つ、100が2つの3択になります。","到着した数字がそのまま得点。時間切れは0点。"],"bowling3DMob":["1フレーム・最大2球。ストライクは100点、スペアは90点。","10本未満は倒したピン1本につき9点。"]};
+const OCTOBER_RULES={"reaction":["MOBの文字が出た瞬間タップ。フライングに注意！","0.150秒以下で100点、0.300秒で50点。"],"puzzle":["1〜7を小さい順にタップ。7を消した瞬間のタイムで採点。","1.5秒以下で100点、3秒で75点。6秒以上で0点。"],"breakdance":["4択には必ず正解の1990が2つあります。どちらかを選ぶと次の問題へ。","16周で100点。5連続正解で1周ボーナス。"],"heroMaybe":["4択には必ずプラスの選択肢が2つあります。どちらかを選んで勇者を育てよう。","13秒の合計パワーを採点。"],"catcher":["38体のフィギュアを3回のクレーン操作で狙います。","1体4点、25体以上で100点。"],"catcherExtremeMob":["35体・1回勝負。大きさ→アーム幅→強さを順にSTOP。","各ゲージの中央の白線で止めると最大。3つとも中央なら35体すべてを狙えます。","つかむ操作は自動。35体で100点、結果はタップで進みます。"],"pk":["5本のシュートを左右に動いて止めます。","最初はゆっくり、1本ごとに速くなります。1本20点、5本で100点。"],"cut":["指定の割合を残すように切る1回勝負。","ぴったりで100点。誤差1%につき8点減点。"],"giantMob":["1秒ぴったりでタップ。時計の上部の赤線が1秒の位置です。","誤差が大きいとエネルギーが減少。18棟破壊で100点。"],"mobIssen":["落ちてくる丸太の中央を狙って一閃。1回勝負。","中心ぴったりで100点。中心から離れるほど減点。"],"plushCatcher":["100点・80点・65点の巨大ぬいぐるみがゆっくり歩きます。事前選択はありません。","左右ボタンでアームを移動し、狙うぬいぐるみに降下。つかむ瞬間の位置で判定する1回勝負。","成功で選んだぬいぐるみの点数、失敗で0点。"],"cardShop":["通常6枚。イベント発生時は種類を秘密にして開封！","7%で1枚追加、0.3%で全部MOB、1.2%でMOBとURのみ。残り91.5%は通常。","合計ポイントがスコアです。上限100点。"],"curlingMob":["方向とパワーを決める3投勝負。","石同士は衝突して押し合います。最後に止まった3個の位置の平均点で採点。"],"iaidoMaster":["合図が出た瞬間にタップする1人との居合勝負。","0.190秒以下で100点、0.300秒で80点。以降は遅れるほど減点。フライングは0点。"],"mobPinball":["落ちるボールが10ポイントのコインに触れると獲得。","最後のスロットの点数にコインを加算。上限100点。"],"ropeSwingMob":["最後のロープからの着地だけの1回勝負。","タップで手を離し、遠くへ着地しよう。190mで75点、230mで100点。"],"swimmingMob":["左右を交互に押して加速。30mごとに赤ラインが現れます。","沈むボタンを長押しすると潜水しながら前進し、赤ラインを回避できます。","離すと浮上。10秒の距離を競い、120mで100点。"],"zeroOrHundredMob":["通常は0・100の2択。3秒以内に入口を選ぼう。","50%の確率でボーナスタイム！ 0が1つ、100が2つの3択になります。","到着した数字がそのまま得点。時間切れは0点。"],"bowling3DMob":["1フレーム・最大2球。ストライクは100点、スペアは90点。","10本未満は倒したピン1本につき9点。"]};
 OCTOBER_RULES.dendenHeadspin=['加速する３本のゲージを、順にタップまたは Space で止めよう。','白い芯を中央の金帯（中心±1.6%）で３回止めると100周・100点。１本でも外れると最高99点。','時間制限なし。３本止めると回転。回転後は結果を確定。'];
 OCTOBER_RULES.dendenRabbitEscape=['線が下のラインに重なった瞬間にタップまたはSpace。','成功で1回、成功するほど線が細くなります。','17回で100点。'];
 OCTOBER_RULES.chargeJumpV9Mob=['画面を押し続けて力をため、指を離してデンデンをジャンプさせよう。長く押すほど遠くまで飛びます。','次の花の足場の中央を狙おう。10秒で最大5回着地。足場を外して落ちると終了です。'];
 OCTOBER_RULES.clockworkV9Mob=['左右に動くマーカーが緑の帯の中央に来たら、画面をタップ。キーボードならSpaceでも操作できます。','成功すると歯車が1つかみ合い、次の歯車へ。10秒で5つを狙い、中央に近いほど高得点。'];
 OCTOBER_RULES.halfFeastV9Mob=['皿の外から指を滑らせ、皿を横切って反対側の外で離そう。途中から始めたり、皿の中で止めたりすると切れません。','ごちそうを同じ大きさに分けるほど高得点。10秒で3皿に挑戦しよう。'];
 function scoreRuleForGame(index){
-  if(GAMES[index]?.fiveV9)return GAMES[index].sub;
+  if(GAMES[index]?.fiveV9||GAMES[index]?.sitePort)return GAMES[index].sub;
   if(OCTOBER_RULES[GAMES[index]?.key])return OCTOBER_RULES[GAMES[index].key].join(' ');
   if(["juiceArcadeMob","rallyArcadeMob","potteryArcadeMob","galaxyArcadeMob","archeryArcadeMob","lockArcadeMob","shieldArcadeMob","dockingArcadeMob","cargoArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"].includes(GAMES[index]?.key))return GAMES[index].sub;
   if(GAMES[index]?.key==='bananaBoatMob')return '30個中1個4点 / 25個で100点';
@@ -3029,7 +3028,7 @@ function scoreRuleForGame(index){
   if(legacyIndex===147)return "流れた5個の数字の合計を5択で回答 / 正解なら最低50点・1秒以内100点・2秒80点・3秒60点";
   if(legacyIndex===148)return "10秒で正解した回数×10点 / 10問正解で100点";
   if(legacyIndex===149)return "10問 / モブくんに負けると+10・勝つと-10・あいこ0 / 最大100点";
-  if(legacyIndex===151)return "10秒マージ / 作るたび加点：Lv2 +5、Lv3 +9、Lv4 +15、Lv5 +24、Lv6 +35 / 合計100点まで";
+  if(legacyIndex===151)return "10秒マージ / Lv2 +5、Lv3 +9、Lv4 +15、Lv5 +24 / MOB Lv6完成で100点";
   if(legacyIndex===153)return "7×7駐車場 / 黄色いMOB CARをEXITへ。手数＋クリアタイムで採点、最短級で100点";
   if(legacyIndex===154)return "5回STOP / PERFECT=20、GREAT=16、GOOD=10、MISS=0。5回PERFECTで100点";
   if(legacyIndex===156)return "商品スキャン40点＋二重スキャン防止10点＋正しいお釣り30点＋速度20点";
@@ -3539,7 +3538,8 @@ function humanReady(gameIndex,humanIndex){
     if(g.key==='dendenRabbitEscape'){startDendenRabbitEscape(p,humanIndex,runId);return;}
     if(g.key==='dendenHeadspin'){startDendenHeadspin(p,humanIndex,runId);return;}
 
-    if(g.fiveV9)startFiveV9(g,p,humanIndex,runId);
+    if(g.sitePort)startSitePort(g,p,humanIndex,runId);
+    else if(g.fiveV9)startFiveV9(g,p,humanIndex,runId);
     else if(["juiceArcadeMob","rallyArcadeMob","potteryArcadeMob","galaxyArcadeMob","archeryArcadeMob","lockArcadeMob","shieldArcadeMob","dockingArcadeMob","cargoArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"].includes(g.key))startApprovedArcade(g.key,p,humanIndex,runId);
     else if(['bananaBoatMob','warpedWallMob','santaClausMob'].includes(g.key))startSeasonGame(g.key,p,humanIndex,runId);
     else if(legacyIndex===201)startCatcherExtremeMob(p,humanIndex,runId);
@@ -17252,6 +17252,41 @@ function startDendenRabbitEscape(p,humanIndex,runId){
   screen.replaceChildren(frame);gameTop();
 }
 
+function startSitePort(def,p,humanIndex,runId){
+  gameFit();
+  const gameIndex=GAMES.indexOf(def),frame=document.createElement('iframe');
+  const round=String(runId)+'-'+Math.floor(performance.now());
+  const type=def.sitePort==='food-flash'?'mob-food-flash-result-v1':'mob-dorayaki-race-result-v1';
+  frame.title=def.title;
+  frame.className='console-port-frame';
+  frame.src='./ports/'+def.sitePort+'/?v=mob-port1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
+  let submitted=false;
+  function off(){clearInterval(life);window.removeEventListener('message',receive);}
+  function receive(event){
+    const d=event.data;
+    if(submitted||!isGameRunValid(runId)||!frame.isConnected||event.source!==frame.contentWindow||event.origin!==location.origin||!d||d.type!==type||d.round!==round)return;
+    const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+    let expected,note;
+    if(def.sitePort==='food-flash'){
+      if(!int(d.correct,0,2)||!int(d.taps,0,20)||!int(d.misses,0,8)||!int(d.elapsed,0,15000)||(d.correct<2&&d.elapsed!==15000))return;
+      const bonus=d.correct!==2?0:d.elapsed<=2000?30:d.elapsed<=3000?20:0;
+      expected=Math.max(0,d.correct*25+d.taps+bonus-5*d.misses);
+      note='正解 '+d.correct+'/2品 ／ 連打 '+d.taps+'点 ／ 早押し '+bonus+'点'+(d.misses?' ／ ミス −'+(d.misses*5)+'点':'');
+    }else{
+      if(!int(d.count,0,80)||!int(d.elapsed,1,20000)||typeof d.cleared!=='boolean')return;
+      expected=Math.min(90,Math.round(d.count*2.5))+(d.cleared?10:0);
+      note='どら焼き '+d.count+'/80個 ／ '+(d.cleared?'ゴール ＋10点':'コースアウト')+' ／ '+(d.elapsed/1000).toFixed(2)+'秒';
+    }
+    if(d.points!==expected)return;
+    submitted=true;off();
+    (state.records[def.key]??={})[p.id]=expected;
+    recordScreen(gameIndex,p,humanIndex,expected+'<small>pt</small>',esc(note));
+  }
+  const life=setInterval(()=>{if(!isGameRunValid(runId)||!frame.isConnected)off();},500);
+  partyCleanups.push(off);
+  window.addEventListener('message',receive);
+  screen.replaceChildren(frame);gameTop();
+}
 function startOctoberGame(key,p,humanIndex,runId){gameFit();const gameIndex=GAMES.findIndex(g=>g.key===key);return window.MobOctoberGames.run({key,screen,player:p,esc,beep,valid:()=>isGameRunValid(runId),countdown:()=>countdown('READY!',runId),done(score,note){if(!isGameRunValid(runId))return;state.records[key][p.id]=score;recordScreen(gameIndex,p,humanIndex,score+'<small>pt</small>',note);}});}
 
 async function startToyOnOff(p,humanIndex,runId){
@@ -19634,13 +19669,14 @@ async function startMobCombo(p,humanIndex,runId){
 
 async function startCardShop(p,humanIndex,runId){
   gameFit();
+  const gameIndex=GAMES.findIndex(g=>g.key==='cardShop');
 
   const POOLS={
-    R:{name:'レア',points:5,ids:["01","02","07","10","11","21"],chance:32,color:'#71c7ff'},
-    SR:{name:'スーパーレア',points:8,ids:["04","05","19","20"],chance:24,color:'#72efff'},
-    SSR:{name:'スーパースペシャルレア',points:10,ids:["12","15","16","22"],chance:20,color:'#ffe165'},
-    UR:{name:'アルティメットレア',points:15,ids:["03","06","08","09"],chance:14,color:'#c687ff'},
-    MOB:{name:'モブアーティストレア',points:30,ids:["13","14","17","18"],chance:10,color:'#ff75ca'}
+    R:{name:'レア',ids:["01","02","07","10","11","21"],color:'#71c7ff'},
+    SR:{name:'スーパーレア',ids:["04","05","19","20"],color:'#72efff'},
+    SSR:{name:'スーパースペシャルレア',ids:["12","15","16","22"],color:'#ffe165'},
+    UR:{name:'アルティメットレア',ids:["03","06","08","09"],color:'#c687ff'},
+    MOB:{name:'モブアーティストレア',ids:["13","14","17","18"],color:'#ff75ca'}
   };
 
   const N={
@@ -19652,38 +19688,12 @@ async function startCardShop(p,humanIndex,runId){
     "21":"お掃除モブくん","22":"お誕生日モブくん"
   };
 
-  const event=window.MobGameBalance.cardEvent();
-  const rarities=['R','SR','SSR','UR','MOB'];
-
-  function draw(){
-    const roll=Math.random()*100;
-    let acc=0;
-    let rarity='R';
-
-    for(const key of rarities){
-      acc+=POOLS[key].chance;
-      if(roll<acc){
-        rarity=key;
-        break;
-      }
-    }
-
-    if(event==='mob')rarity='MOB';else if(event==='premium')rarity=Math.random()<.5?'MOB':'UR';
+  const {event,cards,total}=window.MobGameBalance.cardPack();
+  const pulls=cards.map(rarity=>{
     const pool=POOLS[rarity];
     const id=pool.ids[randi(0,pool.ids.length-1)];
-
-    return{
-      id,
-      rarity,
-      rarityName:pool.name,
-      points:pool.points,
-      color:pool.color,
-      name:N[id]
-    };
-  }
-
-  const pulls=Array.from({length:event==='extra'?7:6},draw);
-  const total=Math.min(100,pulls.reduce((sum,c)=>sum+c.points,0));
+    return {id,rarity,rarityName:pool.name,points:window.MobGameBalance.CARD_POINTS[rarity],name:N[id]};
+  });
 
   screen.innerHTML=`<div class="cardshop-v128">
     <div class="cardshop-head-v128">
@@ -19933,7 +19943,7 @@ async function startCardShop(p,humanIndex,runId){
       finishBtn.disabled=true;
       if(isGameRunValid(runId)){
         recordScreen(
-          64,p,humanIndex,
+          gameIndex,p,humanIndex,
           `${total}<small> POINT</small>`,
           '1パック'+pulls.length+'枚の合計ポイント'
         );
@@ -26774,15 +26784,11 @@ function recordScreen(gameIndex,p,humanIndex,main,sub=""){
   if(state.freePlay){
     const showSoloRecord=()=>{
     const show=window.MobPresentation,headline=score100===100?'パーフェクト！':'プレイ記録';
-    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card mob-showtime mob-showtime--score">${show?.decoration?.({spark:score100===100})||''}<small class="mob-showtime__caption">${headline}</small><div class="mob-showtime__portraits">${imgTag(p,"ready-avatar")}</div><div class="record-label">${esc(GAMES[gameIndex].title)}</div><div class="big-record">${main}</div>${show?.numeral?.(score100,'/100 pt')||`<div class="record-score100-v204">${score100}<small>/100 pt</small></div>`}${sub?`<p class="lead">${sub}</p>`:""}<div class="mob-showtime__actions"><button id="soloReplay" class="primary mob-showtime__key">↻ 同じゲームをもう一度</button><button id="soloOther" class="secondary mob-showtime__key mob-showtime__key--quiet">他のゲーム</button>${window.MobChampionStudio?'<button id="soloWallpaper" class="mob-showtime__key" type="button">記念壁紙を作る</button>':''}<button id="soloHome" class="secondary mob-showtime__key mob-showtime__key--quiet">メインメニューへ</button></div></div></div>`;
+    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card mob-showtime mob-showtime--score">${show?.decoration?.({spark:score100===100})||''}<small class="mob-showtime__caption">${headline}</small><div class="mob-showtime__portraits">${imgTag(p,"ready-avatar")}</div><div class="record-label">${esc(GAMES[gameIndex].title)}</div><div class="big-record">${main}</div>${show?.numeral?.(score100,'/100 pt')||`<div class="record-score100-v204">${score100}<small>/100 pt</small></div>`}${sub?`<p class="lead">${sub}</p>`:""}<div class="mob-showtime__actions"><button id="soloReplay" class="primary mob-showtime__key">↻ 同じゲームをもう一度</button><button id="soloOther" class="secondary mob-showtime__key mob-showtime__key--quiet">他のゲーム</button><button id="soloHome" class="secondary mob-showtime__key mob-showtime__key--quiet">メインメニューへ</button></div></div></div>`;
     gameTop();
     document.getElementById("soloReplay").addEventListener("click",()=>startFreeGame(gameIndex));
     document.getElementById("soloOther").addEventListener("click",chooseAnotherPartyGame);
     document.getElementById("soloHome").addEventListener("click",renderHome);
-    document.getElementById("soloWallpaper")?.addEventListener("click",()=>window.MobChampionStudio.open({
-      screen,esc,members:[p],teamName:p.name,competition:GAMES[gameIndex].title,
-      edition:'record',recordNote:score100+' / 100 pt',done:()=>{showSoloRecord();gameTop();}
-    }));
     };
     if(window.MobPresentation?.reveal)window.MobPresentation.reveal({screen,title:"今回の得点は…",subtitle:GAMES[gameIndex].title,tone:"score",done:showSoloRecord});
     else showSoloRecord();
@@ -26906,7 +26912,7 @@ function normalizeCpuRecordV152(gameIndex,p){
 
 function simulateOneCpu(gameIndex,p){
   if(GAMES[gameIndex]?.removed)return;
-  if(GAMES[gameIndex]?.fiveV9){const g=GAMES[gameIndex];(state.records[g.key]??={})[p.id]=window.MobPartyFiveV9Host.points(window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,g)));return false;}
+  if(GAMES[gameIndex]?.fiveV9||GAMES[gameIndex]?.sitePort){const g=GAMES[gameIndex];(state.records[g.key]??={})[p.id]=window.MobPartyFiveV9Host.points(window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,g)));return false;}
   if(GAMES[gameIndex]?.key==='dendenHeadspin'){const v=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));state.records.dendenHeadspin[p.id]=clamp(Math.round(v),1,99);return false;}
   if(GAMES[gameIndex]?.key==='dendenRabbitEscape'){
     const raw=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));
@@ -26916,7 +26922,7 @@ function simulateOneCpu(gameIndex,p){
   if(GAMES[gameIndex]?.key==='catcherExtremeMob'){state.records.catcherExtremeMob[p.id]=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));return false;}
   if(["juiceArcadeMob","rallyArcadeMob","potteryArcadeMob","galaxyArcadeMob","archeryArcadeMob","lockArcadeMob","shieldArcadeMob","dockingArcadeMob","cargoArcadeMob","pancakeArcadeMob","firehoseArcadeMob","discArcadeMob"].includes(GAMES[gameIndex]?.key)){const raw=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));state.records[GAMES[gameIndex].key][p.id]=GAMES[gameIndex].key==='lockArcadeMob'?Math.round(raw/10):raw;return false;}
   if(['bananaBoatMob','warpedWallMob','santaClausMob'].includes(GAMES[gameIndex]?.key)){const score=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));state.records[GAMES[gameIndex].key][p.id]=GAMES[gameIndex].key==='bananaBoatMob'?Math.min(100,Math.round(score/4)*4):score;return false;}
-  if(GAMES[gameIndex]?.key==='cardShop'){const event=window.MobGameBalance.cardEvent();let total=0;for(let i=0;i<(event==='extra'?7:6);i++){const r=Math.random();total+=event==='mob'?30:event==='premium'?(r<.5?30:15):r<.32?5:r<.56?8:r<.76?10:r<.90?15:30;}state.records.cardShop[p.id]=Math.min(100,total);return false;}
+  if(GAMES[gameIndex]?.key==='cardShop'){state.records.cardShop[p.id]=window.MobGameBalance.cardPack().total;return false;}
   if(GAMES[gameIndex]?.key==='zeroOrHundredMob'){const bonus=Math.random()<.5;state.records.zeroOrHundredMob[p.id]=Math.random()<(bonus?2/3:.5)?100:0;return false;}
   if(GAMES[gameIndex]?.key==='plushCatcher'){const n=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));state.records.plushCatcher[p.id]=n>=90?100:n>=70?80:n>=45?65:0;return false;}
   if(GAMES[gameIndex]?.key==='pk'){const n=window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES[gameIndex]));state.records.pk[p.id]=Math.min(5,Math.round(n/20));return false;}
@@ -27087,18 +27093,7 @@ function simulateOneCpu(gameIndex,p){
         ? randi(7800,10800)
         : randi(11200,22500);
   }else if(legacyIndex===64){
-    const cpuCardPoints=()=>{
-      const roll=Math.random()*100;
-      if(roll<32)return 5;
-      if(roll<56)return 8;
-      if(roll<76)return 10;
-      if(roll<90)return 15;
-      return 30;
-    };
-
-    let total=0;
-    for(let i=0;i<6;i++)total+=cpuCardPoints();
-    state.records.cardShop[p.id]=Math.min(100,total);
+    state.records.cardShop[p.id]=window.MobGameBalance.cardPack().total;
   }else if(legacyIndex===67){
     state.records.bungeeMob[p.id]=ultra?randi(80,95):randi(32,79);
   }else if(legacyIndex===68){
@@ -27706,7 +27701,7 @@ async function startReverseJankenMob(p,humanIndex,runId){
 
 
 function performancePoints(gameIndex,v){
-  if(GAMES[gameIndex]?.fiveV9)return window.MobPartyFiveV9Host.points(v);
+  if(GAMES[gameIndex]?.fiveV9||GAMES[gameIndex]?.sitePort)return window.MobPartyFiveV9Host.points(v);
   if(GAMES[gameIndex]?.key==='dendenHeadspin')return clamp(Math.round(v),1,100);
   if(GAMES[gameIndex]?.key==='dendenRabbitEscape')return clamp(Math.round(v),0,100);
   if(GAMES[gameIndex]?.key==='catcherExtremeMob')return clamp(Math.round(v),0,100);
@@ -27952,7 +27947,7 @@ function rankRecords(gameIndex){
   return arr;
 }
 function formatRecord(gameIndex,v){
-  if(GAMES[gameIndex]?.fiveV9)return window.MobPartyFiveV9Host.points(v)+'pt';
+  if(GAMES[gameIndex]?.fiveV9||GAMES[gameIndex]?.sitePort)return window.MobPartyFiveV9Host.points(v)+'pt';
   const legacyIndex=legacyGameIndex(gameIndex);
   if(legacyIndex===0)return `${(v/1000).toFixed(4)}秒`;
   if(legacyIndex===1)return `${v}/10`;
@@ -38716,20 +38711,50 @@ function mobCupSpecialSimCpuPhase(){const c=state.mobCupSpecial;c.phaseGames.for
 // =========================================================
 async function startMergeMob(p,humanIndex,runId){
   gameFit();const gameIndex=GAMES.findIndex(g=>g.key==='mergeMob');
-  screen.innerHTML=`<div class="mg226-shell gameplay-fit v203-safe-game"><div class="game-head compact-v219"><div><span class="kicker">${esc(p.name)}</span><h2>モブくんマージ</h2><p class="lead">同じ大きさを重ねて進化！</p></div><div class="game-badge">${playBadge(humanIndex)}</div></div><div class="mg226-hud"><b id="mgScore226">0 PT</b><span id="mgTime226">10.0</span><em id="mgMax226">MAX Lv1</em></div><div id="mgField226" class="mg226-field"></div><div class="mg227-bottom"><b>合体するたび加点 / 最大100点</b><span>同じモブをドラッグして重ねる</span><div id="mgCall226" class="mg227-call">Lv2 +5 / Lv3 +9 / Lv4 +15 / Lv5 +24 / Lv6 +35</div></div></div>`;
+  screen.innerHTML=`<div class="mg226-shell gameplay-fit v203-safe-game"><div class="game-head compact-v219"><div><span class="kicker">${esc(p.name)}</span><h2>モブくんマージ</h2><p class="lead">同じ大きさを重ねて進化！</p></div><div class="game-badge">${playBadge(humanIndex)}</div></div><div class="mg226-hud"><b id="mgScore226">0 PT</b><span id="mgTime226">10.0</span><em id="mgMax226">MAX Lv1</em></div><div id="mgField226" class="mg226-field"></div><div class="mg227-bottom"><b>MOB Lv6完成で満点 / 100点</b><span>同じモブをドラッグして重ねる</span><div id="mgCall226" class="mg227-call">Lv2 +5 / Lv3 +9 / Lv4 +15 / Lv5 +24 / Lv6 満点</div></div></div>`;
   const field=document.getElementById('mgField226'),scoreEl=document.getElementById('mgScore226'),timeEl=document.getElementById('mgTime226'),maxEl=document.getElementById('mgMax226'),call=document.getElementById('mgCall226');void field.offsetHeight;const W=field.clientWidth,H=field.clientHeight;
   const balls=[];let score=0,maxLv=1,merges=0,active=false,finished=false,start=0,raf=null,drag=null,idSeq=0;
-  function add(lv,x=rand(34,W-34),y=rand(36,H-36)){const el=document.createElement('div');el.className=`mg226-ball lv${lv}`;el.innerHTML=`<img src="${partyActorImage()}" alt="">`;field.appendChild(el);const b={id:++idSeq,lv,x,y,el,alive:true};balls.push(b);renderBall(b);return b}
-  function renderBall(b){const r=18+b.lv*3;b.el.style.width=b.el.style.height=`${r*2}px`;b.el.style.transform=`translate3d(${b.x-r}px,${b.y-r}px,0)`;b.el.setAttribute('aria-label',b.lv===6?'MOB':`level ${b.lv}`)}
-  function findTarget(b){let best=null,bd=1e9;for(const q of balls){if(q===b||!q.alive||q.lv!==b.lv||b.lv>=6)continue;const d=Math.hypot(q.x-b.x,q.y-b.y);if(d<bd){bd=d;best=q}}return bd<42+b.lv*5?best:null}
+  const radius=lv=>18+lv*3;
+  function freeSpot(lv){
+    let best={x:W/2,y:H/2},gap=-Infinity;
+    for(let i=0;i<24;i++){
+      const r=radius(lv)+3,x=rand(r,W-r),y=rand(r,H-r);
+      const clearance=Math.min(...balls.filter(b=>b.alive).map(b=>Math.hypot(x-b.x,y-b.y)-r-radius(b.lv)));
+      if(clearance>gap){gap=clearance;best={x,y};}
+      if(clearance>=8)break;
+    }
+    return best;
+  }
+  function add(lv,x,y){
+    const r=radius(lv);
+    if(x===undefined)({x,y}=freeSpot(lv));
+    x=clamp(x,r,W-r);y=clamp(y,r,H-r);
+    const el=document.createElement('div');el.className=`mg226-ball lv${lv}`;el.innerHTML=`<img src="${partyActorImage()}" alt="">`;field.appendChild(el);
+    const b={id:++idSeq,lv,x,y,el,alive:true};balls.push(b);renderBall(b);return b;
+  }
+  function renderBall(b){const r=radius(b.lv);b.el.style.width=b.el.style.height=`${r*2}px`;b.el.style.transform=`translate3d(${b.x-r}px,${b.y-r}px,0)`;b.el.setAttribute('aria-label',b.lv===6?'MOB':`level ${b.lv}`)}
+  function findTarget(b){let best=null,bd=1e9;for(const q of balls){if(q===b||!q.alive||q.lv!==b.lv||b.lv>=6)continue;const d=Math.hypot(q.x-b.x,q.y-b.y);if(d<bd){bd=d;best=q}}return bd<=radius(b.lv)*1.35?best:null}
   function scoreNow(){return score}
-  function merge(a,b){if(!a.alive||!b.alive||a.lv>=6)return;const lv=Math.min(6,a.lv+1),x=(a.x+b.x)/2,y=(a.y+b.y)/2;a.alive=b.alive=false;a.el.remove();b.el.remove();merges++;maxLv=Math.max(maxLv,lv);const gained=window.MobGameBalance.mergeAward(lv);score=Math.min(100,score+gained);scoreEl.textContent=`${score} PT`;maxEl.textContent=`MAX ${maxLv===6?'MOB Lv6':'Lv'+maxLv}`;call.textContent=`Lv${lv} MERGE! +${gained} PT`;call.classList.remove('burst');void call.offsetWidth;call.classList.add('burst');beep(600+lv*100,80,.02);const nb=add(lv,x,y);nb.el.classList.add('born');setTimeout(()=>nb.el.classList.remove('born'),260);if(lv<6&&balls.filter(q=>q.alive).length<14)add(window.MobGameBalance.mergeSpawnLevel())}
-  for(let i=0;i<12;i++)add(i<8?1:2);
-  field.addEventListener('pointerdown',e=>{if(!active||finished)return;const rect=field.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;const b=[...balls].reverse().find(q=>q.alive&&Math.hypot(q.x-x,q.y-y)<32+q.lv*3);if(!b)return;e.preventDefault();drag={b,dx:x-b.x,dy:y-b.y};b.el.classList.add('drag');field.setPointerCapture?.(e.pointerId)},{passive:false});
-  field.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const rect=field.getBoundingClientRect();drag.b.x=clamp(e.clientX-rect.left-drag.dx,28,W-28);drag.b.y=clamp(e.clientY-rect.top-drag.dy,28,H-28);renderBall(drag.b)},{passive:false});
-  field.addEventListener('pointerup',e=>{if(!drag)return;e.preventDefault();const b=drag.b;b.el.classList.remove('drag');drag=null;const t=findTarget(b);if(t)merge(b,t)},{passive:false});field.addEventListener('pointercancel',()=>{if(drag)drag.b.el.classList.remove('drag');drag=null});
-  function finish(){if(finished)return;finished=true;active=false;if(raf)cancelAnimationFrame(raf);const final=scoreNow();state.records.mergeMob[p.id]=final;call.textContent=maxLv>=6?'MOB Lv6 COMPLETE!!':'TIME UP!';setTimeout(()=>recordScreen(gameIndex,p,humanIndex,`${final}<small>/100 pt</small>`,`MAX ${maxLv>=6?'MOB Lv6':'Lv'+maxLv} / MERGE ${merges}`),700)}
-  if(!(await countdown('MERGE!',runId,{transparent:true})))return;active=true;start=performance.now();function tick(now){const rem=Math.max(0,10-(now-start)/1000);timeEl.textContent=rem.toFixed(1);if(rem<=0){finish();return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);
+  function merge(a,b){if(!a.alive||!b.alive||a.lv!==b.lv||a.lv>=6)return;const lv=Math.min(6,a.lv+1),x=(a.x+b.x)/2,y=(a.y+b.y)/2;a.alive=b.alive=false;a.el.remove();b.el.remove();merges++;maxLv=Math.max(maxLv,lv);const next=window.MobGameBalance.mergeScore(score,lv),gained=next-score;score=next;scoreEl.textContent=`${score} PT`;maxEl.textContent=`MAX ${maxLv===6?'MOB Lv6':'Lv'+maxLv}`;call.textContent=`Lv${lv} MERGE! +${gained} PT`;call.classList.remove('burst');void call.offsetWidth;call.classList.add('burst');beep(600+lv*100,80,.02);const nb=add(lv,x,y);nb.el.classList.add('born');setTimeout(()=>nb.el.classList.remove('born'),260);if(lv<6)add(window.MobGameBalance.mergeSpawnLevel())}
+  shuffle([...window.MobGameBalance.MERGE_START]).forEach((lv,i)=>add(lv,(i%4+.5)*W/4,(Math.floor(i/4)+.5)*H/3));
+  function fieldPoint(e){const rect=field.getBoundingClientRect();return{x:e.clientX-rect.left-field.clientLeft,y:e.clientY-rect.top-field.clientTop};}
+  field.addEventListener('pointerdown',e=>{
+    if(!active||finished||drag)return;const {x,y}=fieldPoint(e);
+    const b=[...balls].reverse().find(q=>q.alive&&q.lv<6&&Math.hypot(q.x-x,q.y-y)<=radius(q.lv));
+    if(!b)return;e.preventDefault();drag={b,pointer:e.pointerId,dx:x-b.x,dy:y-b.y,x:b.x,y:b.y};b.el.classList.add('drag');field.setPointerCapture?.(e.pointerId);
+  },{passive:false});
+  field.addEventListener('pointermove',e=>{
+    if(!drag||drag.pointer!==e.pointerId||!active)return;e.preventDefault();const {x,y}=fieldPoint(e),r=radius(drag.b.lv);
+    drag.b.x=clamp(x-drag.dx,r,W-r);drag.b.y=clamp(y-drag.dy,r,H-r);renderBall(drag.b);
+  },{passive:false});
+  function dropBall(e,allowMerge){
+    if(!drag||drag.pointer!==e.pointerId)return;const {b,x,y}=drag;drag=null;b.el.classList.remove('drag');
+    const t=allowMerge&&active&&findTarget(b);if(t)merge(b,t);else{b.x=x;b.y=y;renderBall(b);}
+  }
+  field.addEventListener('pointerup',e=>{if(drag?.pointer===e.pointerId)e.preventDefault();dropBall(e,true);},{passive:false});
+  field.addEventListener('pointercancel',e=>dropBall(e,false));
+  function finish(){if(finished)return;finished=true;active=false;if(drag)dropBall({pointerId:drag.pointer},false);if(raf)cancelAnimationFrame(raf);const final=scoreNow();state.records.mergeMob[p.id]=final;call.textContent=maxLv>=6?'MOB Lv6 COMPLETE!!':'TIME UP!';setTimeout(()=>{if(isGameRunValid(runId))recordScreen(gameIndex,p,humanIndex,`${final}<small>/100 pt</small>`,`MAX ${maxLv>=6?'MOB Lv6':'Lv'+maxLv} / MERGE ${merges}`)},700)}
+  if(!(await countdown('MERGE!',runId,{transparent:true})))return;active=true;start=performance.now();function tick(now){if(!isGameRunValid(runId))return;const rem=Math.max(0,10-(now-start)/1000);timeEl.textContent=rem.toFixed(1);if(rem<=0){finish();return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);
 }
 
 // =========================================================
@@ -39214,7 +39239,7 @@ const leagueHost={
     for(const p of players){const existing=pById(p.id);if(existing)Object.assign(existing,p);else PLAYERS.push({...p});}
     MODES.configured={name:options.title||'タッグバトルリーグ',short:teams.length+'組・'+players.length+'名',performance:true,team:true,points:[],participants:players.map(p=>p.id),teams:Object.fromEntries(teams.map(t=>[t.id,t.members])),teamNames:Object.fromEntries(teams.map(t=>[t.id,t.name]))};initTotals();
   },
-  fastStage(league,players){return window.MobPartyLeague.fastForward(league,players,(key,p,random)=>window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES.find(g=>g.key===key)||{key,title:key==='minorityMob'?'モブロボドクターは気まぐれ':key},random),random),Math.random,window.MobPartyCore.representativeKeys);},
+  fastStage(league,players){return window.MobPartyLeague.fastForward(league,players,(key,p,random)=>key==='cardShop'?window.MobGameBalance.cardPack(random).total:window.MobPartyCore.cpuScore(window.MobPartyCore.characterRank(p,GAMES.find(g=>g.key===key)||{key,title:key==='minorityMob'?'モブロボドクターは気まぐれ':key},random),random),Math.random,window.MobPartyCore.representativeKeys);},
   updatePlayers(players){for(const p of players){const existing=pById(p.id);if(existing)Object.assign(existing,p);}},
   run(key,teams,descriptor,done){
     const index=GAMES.findIndex(g=>g.key===key);if(index<0)throw Error('Missing league game: '+key);

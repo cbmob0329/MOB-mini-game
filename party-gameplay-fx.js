@@ -12,19 +12,35 @@
     chance:['#ffe084','#58405e','M10 24 35 12l22 12v24L35 58 10 47zm0 0 25 11 22-11M35 35v23m-15-22 2 2m22 4 2 2m-15-20 2 2'],
     space:['#cbb5ff','#392858','M45 15c11 8 11 23 1 31s-25 5-31-7 1-24 13-28m-19 37c17 4 50-16 52-26 1-5-8-4-13-3m-30 14c-9 7-13 13-9 15M50 9l8 4m-4-8v10']
   };
-  // Catalog display number is stable across modes; explicit title by title review (1–100).
-  const families=[
-    'impact brain brain air craft beat craft craft brain air',
-    'chance sport craft brain impact impact brain air sport impact',
-    'air craft air impact impact space chance impact impact sport',
-    'chance air craft brain chance chance brain chance air impact',
-    'sport brain chance chance brain impact space space air impact',
-    'space sport sport sport water sport sport air sport chance',
-    'chance beat craft craft impact sport air water chance brain',
-    'craft sport sport water brain brain brain brain brain impact',
-    'sport chance brain impact water air craft craft sport craft',
-    'space brain impact space craft air beat craft beat beat'
-  ].join(' ').split(' ');
+  // Immutable game keys retain visual identities when the display order changes.
+  const familyByGame=Object.freeze({
+    reaction:'impact', memory:'brain', puzzle:'brain', launch:'air',
+    stack:'craft', breakdance:'beat', factory:'craft', catcher:'craft',
+    tidy:'brain', ski:'air', slot:'chance', pk:'sport',
+    cut:'craft', errand:'brain', dontHitMob:'impact', mobStop:'impact',
+    overlap:'brain', parachute:'air', brake:'sport', bomb:'impact',
+    jumpingMob:'air', painter:'craft', bikeJump:'air', giantMob:'impact',
+    brawlerMob:'impact', summonerMob:'space', blackjackMob:'chance', mobIssen:'impact',
+    guardianMob:'impact', mob50m:'sport', mobRacePredict:'chance', mobRocket:'air',
+    toyOnOff:'brain', amidakujiMob:'chance', mobDice:'chance', electricMaze:'brain',
+    cardShop:'chance', bungeeMob:'air', tankMob:'impact', curlingMob:'sport',
+    changeMob:'brain', treasureMob:'chance', oldMaidDuel:'chance', monsterMaster:'brain',
+    atafutaSurvival:'impact', waveMaster:'space', littleMobShot:'space', monsterBoxMob:'air',
+    iaidoMaster:'impact', mobPinball:'sport', longJumpMob:'sport', threePoint:'sport',
+    waterSkip:'water', tamaireMob:'sport', airHockeyMob:'sport', ropeSwingMob:'air',
+    billiardsMob:'sport', deathGameChallenge:'chance', amidakujiMasters:'chance', djMaster:'beat',
+    fruitCatchMob:'craft', tableclothPull:'craft', bombPassMob:'impact', obstacleRaceMob:'sport',
+    frontFlipMob:'air', swimmingMob:'water', zeroOrHundredMob:'chance', poiGameMob:'brain',
+    cleaningMob:'craft', ohajikiMob:'sport', ohajikiShootMob:'sport', fishingMob:'water',
+    othelloOneMoveMob:'brain', gomokuOneMoveMob:'brain', reverseJankenMob:'brain', mergeMob:'brain',
+    parkingEscapeMob:'brain', survivorMob:'impact', bowling3DMob:'sport', treasureEscapeParty:'chance',
+    minorityMob:'brain', focusBombMob:'impact', bananaBoatMob:'water', warpedWallMob:'air',
+    santaClausMob:'craft', juiceArcadeMob:'craft', rallyArcadeMob:'sport', potteryArcadeMob:'craft',
+    galaxyArcadeMob:'space', lockArcadeMob:'brain', shieldArcadeMob:'impact', dockingArcadeMob:'space',
+    cargoArcadeMob:'craft', chargeJumpV9Mob:'air', clockworkV9Mob:'beat', halfFeastV9Mob:'craft',
+    dendenHeadspin:'beat', dendenRabbitEscape:'beat', mobFoodFlash:'brain', dendenDorayakiRace:'sport',
+  });
+  const families=Object.values(familyByGame);
   // Native live indicators only; not substring guessing, result screens, HP, estimates, or controls.
   const metrics={
     bomb:['bombScore','点'],
@@ -43,7 +59,7 @@
     airHockeyMob:'airhTime174',ohajikiShootMob:'ohsTime220'
   };
   let current=null;
-  const group=g=>signatures[g?.fxFamily]?g.fxFamily:families[(g?.catalogNo||0)-1]||'impact';
+  const group=g=>signatures[g?.fxFamily]?g.fxFamily:familyByGame[g?.key]||'impact';
   const number=(text='')=>{
     const m=String(text).trim().match(/^(?:SCORE |COMBO )?(\d+(?:\.\d+)?)(?:\s*(?:秒|点|回|個|pt|連続|体|\/\s*\d+(?:\s+GOAL)?))?$/i);
     return m?Number(m[1]):null;

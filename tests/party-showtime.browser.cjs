@@ -17,11 +17,10 @@ try{for(const [width,height] of [[360,640],[390,600]]){
   await snap('solo-reveal');await L('.result-announcement button').click();
   const score=await L('.mob-showtime__score').getAttribute('aria-label');assert.match(score,/^\d+ \/100 pt$/);
   assert.ok(await L('.mob-showtime__portraits img').first().evaluate(img=>img.complete&&img.naturalWidth>0));
-  for(const id of ['soloReplay','soloOther','soloWallpaper','soloHome']) await fit('#'+id);
-  await snap('solo-result');await L('#soloWallpaper').click();await L('#studioSaveWallpaper').waitFor();
-  const back=L('#studioBack,#studioClose,#studioDone');if(await back.count())await back.first().click();
-  else {const controls=await L('#screen button').allTextContents();throw Error(JSON.stringify(controls));}
-  assert.equal(await L('.mob-showtime__score').getAttribute('aria-label'),score);
+  for(const id of ['soloReplay','soloOther','soloHome']) await fit('#'+id);
+  assert.equal(await L('#soloWallpaper').count(),0);
+  assert.equal(await page.getByRole('button',{name:/壁紙/}).count(),0);
+  await snap('solo-result');
   await L('#soloHome').click();
 
   // Game King fixture: normal setup creates the 20 entrants, then the live rules score a champion round.
@@ -63,5 +62,5 @@ try{for(const [width,height] of [[360,640],[390,600]]){
     await L('#leagueSkip').click();await L('#partySolo').waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('mobTagLeagueProgressV2')),null);
   }
-  assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,height,'solo score/wallpaper, Game King judgement/podium, both Tag ceremonies/all rendered awards/finish');
+  assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,height,'solo score without wallpaper, Game King judgement/podium and champion wallpaper, both Tag ceremonies/all rendered awards/finish');
 }console.log(output);}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1});

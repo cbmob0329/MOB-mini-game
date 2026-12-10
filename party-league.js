@@ -3,7 +3,7 @@
   'use strict';
   const draws=typeof module!=='undefined'&&module.exports?require('./party-random-games.js'):root.MobRandomGames;
   const doctor=typeof module!=='undefined'&&module.exports?require('./party-doctor-game.js'):root.MobDoctorGame;
-  const TAG=['mobSpeedRacer','summonMaster'];
+  const TAG=['mobSpeedRacer'];
   const DIVISIONS=['PB2リーグ','Realizeリーグ','Portalリーグ','DENDENリーグ'];
   const pick=(a,r)=>a[Math.floor(r()*a.length)];
   const CARRYOVER=[100,75,50,30,25,20,15,10];
@@ -11,7 +11,7 @@
   const RANK_POINTS=[12,8,6,5,4,3,2,1];
   const scoreBonus=v=>Math.floor(v/100)*10+((v%100)>=90?7:(v%100)>=80?5:(v%100)>=70?4:(v%100)>=60?3:(v%100)>=50?2:(v%100)>=40?1:0);
   const PAIR_ROULETTE=draws.ALLOWED.map(g=>g.key);
-  const CATCHERS=['catcher','plushCatcher'];
+  const CATCHERS=['catcher'];
   const TAG_ROULETTE=[...PAIR_ROULETTE];
   const TAG_TEAM_CHOICES=['cardShop','mobPinball','mobDice','zeroOrHundredMob'];
   const TAG_TENTH_CHOICES=['ohajikiMob','brake','errand','mob50m','juiceArcadeMob','lockArcadeMob','dockingArcadeMob','waterSkip','cleaningMob'];
@@ -48,6 +48,7 @@
     const qualifierRound=s.phase==='qualifier'||s.scoring==='rank'&&s.phase==='final'&&s.round<10;
     const forcedBomb=s.phase==='final'&&(s.bombQueue||0)>0;
     let scheduled=forcedBomb?'focusBombMob':tag&&qualifierRound&&s.round===9?'tripleChoice':s.scoring==='rank'&&s.phase==='final'?(s.round<10?s.schedule.qualifier[s.round]:s.round<13?s.schedule.repechage[s.round-10]:s.schedule.final[s.round-13]||'randomChoice'):s.schedule[s.phase]?.[s.round];
+    if(draws.RETIRED.includes(scheduled))scheduled='randomChoice';
     if(tag&&qualifierRound&&scheduled==='teamChoice')scheduled='teamRoulette';
     const legacyRandom=!s.schedule.drawVersion&&((s.phase==='qualifier'&&[0,3,4].includes(s.round))||(s.phase==='repechage'&&s.round<2)||(tag&&s.phase==='final'&&[0,1,3].includes(s.round)));
     const randomRound=legacyRandom||['randomChoice','rouletteChoice','popularGame','pairedChoice'].includes(scheduled)||s.phase==='championship'||(!scheduled&&s.phase!=='cutoff');

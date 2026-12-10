@@ -1,0 +1,52 @@
+/* Decorative only: no shared game controls, artwork, timers or playfield styles. */
+#lineup .ticket .art::before,
+[data-party-prism]::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  height:3px;
+  border-radius:999px;
+  opacity:0;
+  background:linear-gradient(100deg,transparent 6%,var(--prism-left,#fad08c) 28%,#fff8e9 47%,var(--prism-right,#9ce5da) 63%,transparent 96%);
+  box-shadow:0 1px 0 #5332603d;
+}
+#lineup .ticket .art::before { inset:0 10% auto }
+#lineup .ticket:focus-visible .art::before { opacity:1 }
+#lineup .ticket.race { --prism-left:#ffc473; --prism-right:#ef98c2 }
+#lineup .ticket.sight { --prism-left:#97dcde; --prism-right:#f0a8d2 }
+[data-party-prism]:not([data-party-prism="rabbit"]) { position:relative }
+[data-party-prism]::after { inset:0 max(9px,4%) auto }
+[data-party-prism="race"] { --prism-left:#ffc476; --prism-right:#f294bb }
+[data-party-prism="oven"] { --prism-left:#ffb480; --prism-right:#f9c7a5 }
+[data-party-prism="cafe"] { --prism-left:#f6acc7; --prism-right:#95ddd8 }
+[data-party-prism="headspin"] { --prism-left:#fee785; --prism-right:#f0a4d0 }
+[data-party-prism="rabbit"] { --prism-left:#f7b7df; --prism-right:#bfd0ff }
+[data-party-prism="race"] .numbers > div {
+  /* Static surface stays clearly readable before, during and after the rim effect. */
+  background:linear-gradient(164deg,#fff8da,#fff0bd 64%,#ffe7b2);
+  box-shadow:inset 0 1px #fff9e8;
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-party-prism]:not([hidden])::after {
+    animation:party-v31-shine 630ms cubic-bezier(.22,.7,.28,1) both;
+  }
+  #lineup .ticket:focus-visible .art::before {
+    animation:party-v31-focus 380ms cubic-bezier(.24,.7,.28,1) both;
+  }
+  @media(hover:hover) and (pointer:fine) {
+    #lineup .ticket:hover .art::before {
+      opacity:1;
+      animation:party-v31-focus 380ms cubic-bezier(.24,.7,.28,1) both;
+    }
+  }
+  @keyframes party-v31-focus {
+    from {transform:scaleX(.3);opacity:.2}
+    to {transform:scaleX(1);opacity:1}
+  }
+  @keyframes party-v31-shine {
+    0% {transform:translateX(-4%) scaleX(.25);opacity:0}
+    33% {transform:translateX(0) scaleX(1);opacity:1}
+    100% {transform:translateX(5%) scaleX(.55);opacity:0}
+  }
+}
