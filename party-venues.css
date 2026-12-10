@@ -1,0 +1,69 @@
+/* MOB Party Games: hand-illustrated spaces, distinct in perspective and use. */
+#screen[data-venue]{--arc-lobby:url("art/party-venues/arcade.webp");--arc-king:url("art/party-venues/king.webp");--arc-tag:url("art/party-venues/tag.webp");--arc-prize:url("art/party-venues/prize.webp");--space-ink:#0d2634;--space-pale:#fff4d6}
+#screen:is([data-venue="locker"],[data-venue="join"],[data-venue="library"],[data-venue="settings"],[data-venue="ready"]){--venue:var(--arc-lobby);--venue-lamp:#ffd783}
+#screen[data-venue="game-king"]{--venue:var(--arc-king);--venue-lamp:#fac56b}
+#screen[data-venue="tag"]{--venue:var(--arc-tag);--venue-lamp:#91efd8}
+#screen:is([data-venue="score"],[data-venue="rewards"]){--venue:var(--arc-prize);--venue-lamp:#ffafd0}
+#screen[data-venue="home"] .console-lcd{
+ background:linear-gradient(0deg,#101e2e60,#081e2aa0 50%,#081a25b0),var(--arc-lobby) center 43%/cover no-repeat;
+}
+#screen:not(.gameplay-fit):is([data-venue="locker"],[data-venue="join"],[data-venue="library"],[data-venue="settings"],[data-venue="ready"],[data-venue="score"],[data-venue="rewards"]){
+ background:linear-gradient(180deg,#11263728 0 130px,#172434da 430px),var(--venue) center top / max(100%,560px) auto no-repeat,#172434;
+ border-radius:17px;
+}
+#screen:not(.gameplay-fit):is([data-venue="game-king"],[data-venue="tag"]) :is(.arena,.tag-league){
+ --ink-art:#122632;
+ background:linear-gradient(180deg,#121e293f 0 135px,#101e28e8 440px),var(--venue) center top / max(100%,540px) auto no-repeat,#122530;
+}
+#screen:not(.gameplay-fit):is([data-venue="game-king"],[data-venue="tag"]) :is(.arena,.tag-league)>header{
+ position:relative;padding:13px 14px 13px 20px;margin:0 0 12px;min-height:0;
+ border-left:5px solid var(--venue-lamp);border-radius:8px;
+ background:#141f2dee;color:#fff4d6;box-shadow:0 3px #0b172c;
+}
+#screen:not(.gameplay-fit):is([data-venue="game-king"],[data-venue="tag"]) :is(.arena,.tag-league)>header :is(h1,small){color:#fff4d6}
+#screen:not(.gameplay-fit) :is(.king-stage-emblem,.arena-opening-stage,.tag-format-setup .tag-mode-board,.league-roulette-stage){
+ background:transparent;
+}
+#screen:not(.gameplay-fit) .character-picker-page .shared-character-select{
+ background:linear-gradient(180deg,#17243413 0 86px,#192b38f0 325px);
+}
+#screen[data-venue="locker"] .character-picker-page .party-heading,
+#screen:is([data-venue="join"],[data-venue="library"],[data-venue="settings"]) :is(.party-heading,.catalog-heading){
+ border-radius:12px;border:1px solid #b8dede5e;
+ background:linear-gradient(104deg,#151f31fb 2%,#203445e6 73%,#243b47b0);
+ color:#fff4d6;padding:14px 13px;margin-block-end:12px;box-shadow:0 4px #1326328f;
+}
+#screen:not(.gameplay-fit)[data-venue] :is(.party-heading,.catalog-heading) :is(h1,p,.party-eyebrow,.catalog-title>span){color:#fff4d6}
+#screen[data-venue="join"] .party-note,#screen[data-venue="settings"] .party-note{
+ color:#fff4d6;background:#152430e8;border-inline-start:4px solid #f8ca79;border-radius:6px;padding:10px 11px;
+}
+#screen:not(.gameplay-fit):is([data-venue="score"],[data-venue="rewards"]) :is(.party-results,.ready-wrap,.champion-studio){
+ background:linear-gradient(180deg,#24203826,#23203ae8 380px);color:#fff4e2;border-radius:15px;
+}
+#screen:not(.gameplay-fit):is([data-venue="score"],[data-venue="rewards"]) :is(.party-results,.champion-studio)>header{
+ background:#1e2335ed;color:#fff8df;border-inline-start:5px solid var(--venue-lamp);border-radius:8px;padding:12px;
+}
+#screen:not(.gameplay-fit)[data-venue] :is(.party-results,.champion-studio)>header :is(h1,small){color:#fff8df}
+#screen:not(.gameplay-fit)[data-venue] button{touch-action:manipulation}
+@media(max-width:390px){
+ #screen:not(.gameplay-fit):is([data-venue="game-king"],[data-venue="tag"]) :is(.arena,.tag-league)>header{padding:10px 9px}
+ #screen[data-venue="locker"] .character-picker-page .party-heading,
+ #screen:is([data-venue="join"],[data-venue="library"],[data-venue="settings"]) :is(.party-heading,.catalog-heading){padding:10px 8px;}
+}
+#screen:is([data-venue="join"],[data-venue="locker"],[data-venue="library"],[data-venue="settings"]) .party-back{
+ display:inline-flex;align-items:center;min-height:44px;border:1px solid #edcc91;border-radius:8px;
+ background:#192b34;color:#fff6db;padding:5px 12px;box-shadow:0 3px #0a151e;
+}
+#screen[data-venue="join"] .party-counts button{
+ --cap:#fcd072;--edge:#793e32; min-height:103px;aspect-ratio:auto;position:relative;
+ background:linear-gradient(145deg,#fffbdf70,transparent 45%),var(--cap);color:#242737;border:2px solid #222e3c;
+ border-radius:14px;box-shadow:0 5px var(--edge),inset 0 2px #fff8df,inset 0 -4px #24243227;
+}
+#screen[data-venue="join"] .party-counts button:nth-child(2){--cap:#a5f0de;--edge:#286456}
+#screen[data-venue="join"] .party-counts button:nth-child(3){--cap:#dccafa;--edge:#623f80}
+#screen[data-venue="join"] .party-counts :is(span,b){color:#142b33}
+#screen[data-venue="join"] .party-counts button:active{translate:0 3px;box-shadow:0 2px var(--edge)}
+#screen[data-venue="game-king"] .king-stage-bezel{width:115px;height:83px;margin-top:0;background:url(art/party-mode/game-king.svg) center/contain no-repeat;filter:none}
+#screen[data-venue="game-king"] .king-stage-bezel :is(img,svg){visibility:hidden}
+#screen[data-venue="game-king"] .king-stage-emblem>span{position:relative;z-index:1;margin-block:3px 8px}
+#screen[data-venue="tag"] .tag-format-setup.league-setup-screen>.league-setup{padding-bottom:10px;scroll-padding-bottom:12px}
