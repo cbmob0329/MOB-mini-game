@@ -33,12 +33,12 @@ function run(api){
  screen.replaceChildren(view);
  const canvas=view.querySelector('canvas'),ctx=canvas.getContext('2d'),stage=view.querySelector('.five-v9-world'),timer=view.querySelector('[data-time]'),pauseButton=view.querySelector('[data-pause]');
  if(!ctx)throw Error('ゲーム画面を準備できませんでした。');
- let state=lab.create(def.sourceId,seed()),pointer=null,space=false,raf=0,disposed=false,active=false,paused=false,last=null,accum=0,observer=null,delivered=false,assetTimer=0,assetResolve=()=>{};
+ let state=lab.create(def.sourceId,seed()),previousScore=0,pointer=null,space=false,raf=0,disposed=false,active=false,paused=false,last=null,accum=0,observer=null,delivered=false,assetTimer=0,assetResolve=()=>{};
  const actor=new Image();
  const reduced=root.matchMedia?.('(prefers-reduced-motion: reduce)');
  const normalize=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*WIDTH/r.width,y:(e.clientY-r.top)*HEIGHT/r.height};};
  const live=()=>!disposed&&active&&!paused&&!state.done&&valid()&&!document.hidden;
- const draw=()=>{if(!disposed&&valid()){lab.paint(ctx,lab.frame(state,HEIGHT),actor.naturalWidth?actor:originalActor||actor);const lit=state.flash>0&&active&&!paused?'on':'off';if(stage.dataset.hit!==lit)stage.dataset.hit=lit;timer.textContent=Math.max(0,10-state.t).toFixed(1)+'秒';}};
+ const draw=()=>{if(!disposed&&valid()){lab.paint(ctx,lab.frame(state,HEIGHT),actor.naturalWidth?actor:originalActor||actor);const lit=state.flash>0&&active&&!paused?'on':'off';if(stage.dataset.hit!==lit)stage.dataset.hit=lit;const left=Math.max(0,10-state.t);timer.textContent=left.toFixed(1)+'秒';if(active&&!paused){root.MobGameplayFX?.clockTick(left,timer);const points=def.sourceId===2?lab.results(state).points:Math.round(state.score);if(points>previousScore)root.MobGameplayFX?.signal('gain',points-previousScore,'点');previousScore=points;}}};
  function fit(){
   if(disposed)return;
   const box=stage.getBoundingClientRect(),scale=Math.max(.01,Math.min(box.width/WIDTH,box.height/HEIGHT));
@@ -78,7 +78,11 @@ function run(api){
   if(!live()){last=null;raf=requestAnimationFrame(frame);return;}
   const dt=last===null?0:Math.min(.25,Math.max(0,(now-last)/1000));last=now;
   accum+=dt;
-  while(accum>=STEP&&!state.done){lab.step(state,STEP);accum-=STEP;}
+  while(accum>=STEP&&!state.done){
+    const before=state.landings?.length||0,y=state.target?.y;
+    lab.step(state,STEP);accum-=STEP;
+    if(state.landings?.length>before){const landing=state.landings.at(-1);root.MobGameplayFX?.impact(canvas,landing.x/WIDTH,y/HEIGHT,'landing');}
+  }
   draw();
   if(finish())return;
   raf=requestAnimationFrame(frame);
@@ -93,7 +97,11 @@ function run(api){
  bind(canvas,'pointermove',e=>{if(!live()||e.pointerId!==pointer)return;e.preventDefault();lab.input(state,'move',normalize(e));});
  bind(canvas,'pointerup',e=>{
   if(e.pointerId!==pointer)return;e.preventDefault();
-  if(live())lab.input(state,'up',normalize(e));
+  if(live()){
+    const ratings=state.ratings?.length||0;
+    lab.input(state,'up',normalize(e));
+    if(state.ratings?.length>ratings&&state.cut){const {a,b}=state.cut;const dx=b.x-a.x,dy=b.y-a.y,at=Math.max(0,Math.min(1,((240-a.x)*dx+(317-a.y)*dy)/(dx*dx+dy*dy)));root.MobGameplayFX?.impact(canvas,(a.x+dx*at)/WIDTH,(a.y+dy*at)/HEIGHT,'cut');}
+  }
   const prev=pointer;pointer=null;try{canvas.releasePointerCapture(prev)}catch{}
  });
  for(const name of ['pointercancel','lostpointercapture'])bind(canvas,name,e=>{if(pointer===e.pointerId)cancel();});

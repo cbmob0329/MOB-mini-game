@@ -702,6 +702,7 @@ function updatePartyViewport(){
 window.addEventListener('resize',updatePartyViewport);
 window.visualViewport?.addEventListener('resize',updatePartyViewport);
 function clearGameFit(){
+  window.MobGameplayFX?.stop();
   delete screen.dataset?.classic;
   screen.classList.remove("illustrated-intro");window.MobPresentation?.cancel();
   screen.classList.remove("gameplay-fit");
@@ -3743,6 +3744,7 @@ async function countdown(
   layer.className=
     "countdown-layer";
   layer.innerHTML=`<div class="count-label">${label}</div><div class="count-number">3</div>`;
+  window.MobGameplayFX?.countdown(layer,GAMES[activeGameIndex]);
   document.body.appendChild(layer);
   activeCountdownLayer=layer;
 
@@ -3777,6 +3779,8 @@ async function countdown(
       !isGameRunValid(runId)
     )return false;
 
+    const effects=window.MobGameplayFX;
+    if(effects){effects.begin(screen,GAMES[activeGameIndex],()=>isGameRunValid(runId));partyCleanups.push(()=>effects.stop());}
     return true;
   }finally{
     // 別カウントダウン開始済みなら新しいinertを触らない。
@@ -17207,7 +17211,7 @@ function startDendenHeadspin(p,humanIndex,runId){
   const frame=document.createElement('iframe'), round=String(runId)+'-'+Math.floor(performance.now());
   frame.title='デンデンのヘッドスピン';
   frame.className='console-port-frame';
-  frame.src='./headspin/?v=record1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
+  frame.src='./headspin/?v=record1-fx1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
   function receive(event){
@@ -17233,7 +17237,7 @@ function startDendenRabbitEscape(p,humanIndex,runId){
   const frame=document.createElement('iframe'),round='rabbit-'+String(runId)+'-'+Math.floor(performance.now());
   frame.title='ワンハンドラビット・ビート';
   frame.className='console-port-frame';
-  frame.src='./rabbit-escape/?mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
+  frame.src='./rabbit-escape/?v=fx1&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let sent=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
   function receive(event){

@@ -94,7 +94,7 @@ function readyGauge(at){
 }
 function begin(at){
  blip(240,'triangle',.038);
- active=0;stops=[];mode='gauges';run=undefined;lastPaint=-1;lastAtlas=-1;
+ active=0;stops=[];mode='gauges';run=undefined;window.MobGameplayFX?.begin(stage,{key:'dendenHeadspin',fxFamily:'beat'},()=>['gauges','spin','reveal'].includes(mode));lastPaint=-1;lastAtlas=-1;
  card.hidden=true;card.innerHTML='';delete card.dataset.newBest;delete card.dataset.perfect;
  stage.dataset.spinning='false';stage.dataset.finished='false'; stage.dataset.toprock='true';rockStart=at;lastRock=-1;paintDance(at);result.dataset.active='false'; delete result.dataset.rank; crackers.innerHTML=''; count.textContent='0';board.textContent='TOPROCK';
  for(const {box,label} of rows){box.dataset.state='wait';delete box.dataset.hit;label.textContent='待機';}
@@ -134,6 +134,7 @@ function scoreImpact(){
  }catch{}
 }
 function finish(){
+ window.MobGameplayFX?.stop();
  mode='result';
  const improved=run.score>record;
  card.dataset.newBest=String(improved);card.dataset.perfect=String(run.perfect);
@@ -156,6 +157,7 @@ function act(at=performance.now()){
  const check=measureTick(actual).kind;
  blip(check==='perfect'?528+active*82:check==='good'?340:158,'triangle',.045);
  const row=rows[active];
+ if(check==='perfect')window.MobGameplayFX?.signal('precision',0,'',row.box);
  paintMarker(active,actual); row.box.dataset.state='done';row.box.dataset.hit=check;
  const shift=actual-HALF_MARKER;const offset=(Math.abs(shift)/1000).toFixed(3);
  row.label.textContent=check==='perfect'?'中央':(shift<0?'左':'右')+offset+'%';

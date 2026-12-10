@@ -9,7 +9,7 @@ function run(api){
   const canvas=shell.querySelector('canvas'),ctx=canvas.getContext('2d'),world=shell.querySelector('.season-world'),controls=shell.querySelector('[data-controls]'),timer=shell.querySelector('[data-time]'),scoreEl=shell.querySelector('[data-score]');
   const defs=[],TAU=Math.PI*2,W=400,H=440;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b,c,d)=>Math.hypot(a-c,b-d),adiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),rnd=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
-  let time=0,score=0,fxs=[],disposed=false,active=false,ended=false,delivered=false,raf=0,last=0,observer=null,disposeStick=()=>{},assetTimer=0,resultAt=0,settleAsset=()=>{};
+  let time=0,score=0,previousCueScore=0,fxs=[],disposed=false,active=false,ended=false,delivered=false,raf=0,last=0,observer=null,disposeStick=()=>{},assetTimer=0,resultAt=0,settleAsset=()=>{};
   const held=new Set(),sources=new Set();let pointer=null;
   const actor=new Image();
   function mob(x,y,size=55,angle=0){if(!actor.complete||!actor.naturalWidth)return;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=false;const k=size/Math.max(actor.naturalWidth,actor.naturalHeight);ctx.drawImage(actor,-actor.naturalWidth*k/2,-actor.naturalHeight*k/2,actor.naturalWidth*k,actor.naturalHeight*k);ctx.restore()}
@@ -443,7 +443,7 @@ discGame.rules='最初のTHROWでパワー確定、次のTHROWで投げる。左
   }
   function suspend(){if(disposed)return;stopInput();last=0}
   window.addEventListener('blur',suspend,{signal});document.addEventListener('visibilitychange',suspend,{signal});
-  function render(){if(disposed||!valid())return;ctx.save();ctx.clearRect(0,0,W,H);current.draw(state);for(const f of fxs){ctx.globalAlpha=Math.min(1,f.life*2);text(f.label,f.x,f.y-(1-f.life)*40,19,f.c)}ctx.restore();scoreEl.innerHTML=Math.round(score)+' <small>/ '+current.max+'点</small>';timer.textContent=active?(current.seconds?Math.max(0,current.seconds-time).toFixed(1)+'秒':Math.min(current.rounds||10,(state.round||0)+1)+' / '+(current.rounds||10)+'回'):ended?'FINISH':'READY'}
+  function render(){if(disposed||!valid())return;ctx.save();ctx.clearRect(0,0,W,H);current.draw(state);for(const f of fxs){ctx.globalAlpha=Math.min(1,f.life*2);text(f.label,f.x,f.y-(1-f.life)*40,19,f.c)}ctx.restore();const displayedScore=Math.round(score);if(active||ended){if(displayedScore>previousCueScore)root.MobGameplayFX?.signal('gain',displayedScore-previousCueScore,'点',scoreEl);previousCueScore=displayedScore;}if(active&&current.seconds)root.MobGameplayFX?.clockTick(Math.max(0,current.seconds-time),timer);scoreEl.innerHTML=displayedScore+' <small>/ '+current.max+'点</small>';timer.textContent=active?(current.seconds?Math.max(0,current.seconds-time).toFixed(1)+'秒':Math.min(current.rounds||10,(state.round||0)+1)+' / '+(current.rounds||10)+'回'):ended?'FINISH':'READY'}
   function resize(){if(disposed)return;const r=world.getBoundingClientRect(),scale=Math.max(.01,Math.min((r.width-4)/W,(r.height-4)/H));canvas.style.width=W*scale+'px';canvas.style.height=H*scale+'px';ctx.setTransform(2,0,0,2,0,0);render()}
   function dispose(){if(disposed)return;active=false;stopInput();disposed=true;shell.dataset.phase='disposed';cancelAnimationFrame(raf);raf=0;clearTimeout(assetTimer);settleAsset();actor.onload=actor.onerror=null;observer?.disconnect();disposeStick();controller.abort();if(button)button.disabled=true;shell.remove()}
   api.own(dispose);

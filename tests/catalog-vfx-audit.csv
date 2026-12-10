@@ -1,0 +1,101 @@
+number,game_key,title,fx_family,implementation_scope
+1,reaction,"モブくんの反射神経",impact,common countdown and live edge - no bespoke in-round FX
+2,memory,"モブくんを覚えて！",brain,common countdown and live edge - no bespoke in-round FX
+3,puzzle,"モブくん7",brain,common countdown and live edge - no bespoke in-round FX
+4,launch,"モブくん人形空を飛ぶ",air,common countdown and live edge - no bespoke in-round FX
+5,stack,"グラグラモブくん",craft,common countdown and live edge - no bespoke in-round FX
+6,breakdance,"モブくん1990にチャレンジ",beat,common countdown and live edge - no bespoke in-round FX
+7,factory,"モブくん人形大人気",craft,common countdown and live edge - no bespoke in-round FX
+8,catcher,"モブくんキャッチャー",craft,common countdown and live edge - no bespoke in-round FX
+9,tidy,"モブくん整理整頓",brain,common countdown and live edge - no bespoke in-round FX
+10,ski,"モブくんスキージャンプ",air,common countdown and live edge - no bespoke in-round FX
+11,slot,"モブくんスロット",chance,common countdown and live edge - no bespoke in-round FX
+12,pk,"モブくんPK",sport,common countdown and live edge - no bespoke in-round FX
+13,cut,"モブくんカットゲーム",craft,common countdown and live edge - no bespoke in-round FX
+14,errand,"お使いモブくん",brain,common countdown and live edge - no bespoke in-round FX
+15,dontHitMob,"モブくんを叩かないで",impact,common countdown and live edge - no bespoke in-round FX
+16,mobStop,"モブくんストップ",impact,common countdown and live edge - no bespoke in-round FX
+17,overlap,"重なるモブくん",brain,common countdown and live edge - no bespoke in-round FX
+18,parachute,"モブくんとパラシュート",air,common countdown and live edge - no bespoke in-round FX
+19,brake,"モブくんブレーキチキンレース",sport,common countdown and live edge - no bespoke in-round FX
+20,bomb,"爆弾チキンレース",impact,common countdown + native counter/clock
+21,jumpingMob,"ジャンピングモブくん",air,common countdown and live edge - no bespoke in-round FX
+22,painter,"モブくんは画家志望",craft,common countdown and live edge - no bespoke in-round FX
+23,bikeJump,"モブくんバイクで飛ぶ",air,common countdown and live edge - no bespoke in-round FX
+24,giantMob,"巨大モブくん大進撃",impact,common countdown and live edge - no bespoke in-round FX
+25,brawlerMob,"モブくんは喧嘩番長",impact,common countdown and live edge - no bespoke in-round FX
+26,summonerMob,"モブくんは召喚師",space,common countdown and live edge - no bespoke in-round FX
+27,blackjackMob,"ブラックジャックの決戦",chance,common countdown and live edge - no bespoke in-round FX
+28,mobIssen,"モブくん一閃",impact,common countdown and live edge - no bespoke in-round FX
+29,guardianMob,"モブくんはガーディアン",impact,common countdown and live edge - no bespoke in-round FX
+30,mob50m,"モブくん50m走",sport,common countdown and live edge - no bespoke in-round FX
+31,mobRacePredict,"モブくんレースだれが勝つ!?",chance,common countdown and live edge - no bespoke in-round FX
+32,mobRocket,"モブくんロケット",air,common countdown and live edge - no bespoke in-round FX
+33,plushCatcher,"モブくんはぬいぐるみが好き",craft,common countdown and live edge - no bespoke in-round FX
+34,toyOnOff,"モブくんおもちゃON or OFF",brain,common countdown + native counter/clock
+35,amidakujiMob,"モブくんのあみだくじ",chance,common countdown and live edge - no bespoke in-round FX
+36,mobDice,"モブくんのサイコロ",chance,common countdown and live edge - no bespoke in-round FX
+37,electricMaze,"こっちだよモブくん！",brain,common countdown and live edge - no bespoke in-round FX
+38,cardShop,"モブくんカードショップ",chance,common countdown and live edge - no bespoke in-round FX
+39,bungeeMob,"モブくんバンジー",air,common countdown and live edge - no bespoke in-round FX
+40,tankMob,"モブくん戦車に乗る",impact,common countdown and live edge - no bespoke in-round FX
+41,curlingMob,"モブくん氷上カーリング",sport,common countdown and live edge - no bespoke in-round FX
+42,changeMob,"モブくん何が変わった？",brain,common countdown and live edge - no bespoke in-round FX
+43,treasureMob,"モブくん宝箱どれだ!?",chance,common countdown and live edge - no bespoke in-round FX
+44,oldMaidDuel,"モブくんのババ抜き決闘",chance,common countdown and live edge - no bespoke in-round FX
+45,monsterMaster,"モブくんはモンスターマスター",brain,common countdown and live edge - no bespoke in-round FX
+46,atafutaSurvival,"モブくんあたふたサバイバル",impact,common countdown and live edge - no bespoke in-round FX
+47,waveMaster,"モブくん波動を極める",space,common countdown and live edge - no bespoke in-round FX
+48,littleMobShot,"Little MOB SHOT",space,common countdown + native counter/clock
+49,monsterBoxMob,"モブくんモンスターボックスに挑む",air,common countdown and live edge - no bespoke in-round FX
+50,iaidoMaster,"モブくんは居合切りの達人",impact,common countdown and live edge - no bespoke in-round FX
+51,summonMaster,"モブくんは召喚マスター",space,common countdown and live edge - no bespoke in-round FX
+52,mobPinball,"モブくんピンボール",sport,common countdown and live edge - no bespoke in-round FX
+53,longJumpMob,"モブくんの走り幅跳び",sport,common countdown and live edge - no bespoke in-round FX
+54,threePoint,"モブくん3ポイント",sport,common countdown and live edge - no bespoke in-round FX
+55,waterSkip,"モブくん水切り",water,common countdown and live edge - no bespoke in-round FX
+56,tamaireMob,"モブくん玉入れ",sport,common countdown + native counter/clock
+57,airHockeyMob,"モブくんエアホッケー",sport,common countdown + native counter/clock
+58,ropeSwingMob,"モブくんロープスイング",air,common countdown and live edge - no bespoke in-round FX
+59,billiardsMob,"モブくんビリヤード",sport,common countdown and live edge - no bespoke in-round FX
+60,deathGameChallenge,"モブくんデスゲームにチャレンジ",chance,common countdown and live edge - no bespoke in-round FX
+61,amidakujiMasters,"モブくんのあみだくじマスターズ",chance,common countdown and live edge - no bespoke in-round FX
+62,djMaster,"モブくんDJの達人",beat,common countdown + native counter/clock
+63,fruitCatchMob,"モブくんフルーツキャッチ",craft,common countdown + native counter/clock
+64,tableclothPull,"モブくんのテーブルクロス引き",craft,common countdown and live edge - no bespoke in-round FX
+65,bombPassMob,"モブくんの爆弾ゲーム",impact,common countdown + native counter/clock
+66,obstacleRaceMob,"モブくんの障害物競走",sport,common countdown and live edge - no bespoke in-round FX
+67,frontFlipMob,"モブくんの前宙",air,common countdown and live edge - no bespoke in-round FX
+68,swimmingMob,"モブくんの水泳",water,common countdown + native counter/clock
+69,zeroOrHundredMob,"モブくん0 or 100",chance,common countdown and live edge - no bespoke in-round FX
+70,poiGameMob,"モブくんのポイゲーム",brain,common countdown and live edge - no bespoke in-round FX
+71,cleaningMob,"モブくんのお掃除",craft,common countdown + native counter/clock
+72,ohajikiMob,"モブくんのおはじき",sport,common countdown and live edge - no bespoke in-round FX
+73,ohajikiShootMob,"おはじきモブくんシュート",sport,common countdown + native counter/clock
+74,fishingMob,"モブくんの魚釣り",water,common countdown and live edge - no bespoke in-round FX
+75,othelloOneMoveMob,"モブくんオセロ1手勝負",brain,common countdown and live edge - no bespoke in-round FX
+76,gomokuOneMoveMob,"モブくんの五目並べ",brain,common countdown and live edge - no bespoke in-round FX
+77,reverseJankenMob,"モブくんの逆ジャンケン",brain,common countdown and live edge - no bespoke in-round FX
+78,mergeMob,"モブくんマージ",brain,common countdown and live edge - no bespoke in-round FX
+79,parkingEscapeMob,"モブくん駐車場脱出",brain,common countdown and live edge - no bespoke in-round FX
+80,survivorMob,"モブくんサバイバー",impact,common countdown and live edge - no bespoke in-round FX
+81,bowling3DMob,"モブくん3Dボウリング",sport,common countdown and live edge - no bespoke in-round FX
+82,treasureEscapeParty,"モブくんお宝エスケープ",chance,common countdown and live edge - no bespoke in-round FX
+83,minorityMob,"モブロボドクターは気まぐれ",brain,common countdown and live edge - no bespoke in-round FX
+84,focusBombMob,"モブくん集中大爆弾！",impact,common countdown and live edge - no bespoke in-round FX
+85,bananaBoatMob,"モブくんのそんなバナナ",water,common countdown + real season score
+86,warpedWallMob,"モブくんのそり立つ壁",air,common countdown + real season score
+87,santaClausMob,"モブくんはサンタクロース",craft,common countdown + real season score
+88,juiceArcadeMob,"モブくんのピッタリジュース",craft,common countdown + engine score/clock
+89,rallyArcadeMob,"モブくんラリー",sport,common countdown + engine score/clock
+90,potteryArcadeMob,"モブくんろくろの名人",craft,common countdown + engine score/clock
+91,galaxyArcadeMob,"モブくんギャラクシー",space,common countdown + engine score/clock
+92,lockArcadeMob,"モブくんのくるくるロック",brain,common countdown + engine score/clock
+93,shieldArcadeMob,"モブくんシールド360",impact,common countdown + engine score/clock
+94,dockingArcadeMob,"モブくんの宇宙ドッキング",space,common countdown + engine score/clock
+95,cargoArcadeMob,"モブくんの吊り荷ピタッ",craft,common countdown + engine score/clock
+96,chargeJumpV9Mob,"チャージジャンプ",air,ported lifecycle + genuine skill/input feedback
+97,clockworkV9Mob,"時計塔の五連歯車",beat,ported lifecycle + genuine skill/input feedback
+98,halfFeastV9Mob,"ごちそうを半分こ",craft,ported lifecycle + genuine skill/input feedback
+99,dendenHeadspin,"デンデンのヘッドスピン",beat,ported lifecycle + genuine skill/input feedback
+100,dendenRabbitEscape,"ワンハンドラビット・ビート",beat,ported lifecycle + genuine skill/input feedback

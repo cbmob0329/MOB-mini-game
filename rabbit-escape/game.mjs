@@ -100,6 +100,7 @@ sound.addEventListener('click',()=>{mute=!mute;syncSound();if(mute)stopTones();e
 function refresh(t){
  const str=(Math.max(0,LIMIT-t)).toFixed(1);
  if(timeNode.textContent!==str)timeNode.textContent=str;
+ if(mode==='play')window.MobGameplayFX?.clockTick(Number(str),timeNode);
  q('hits').textContent=state.hits;q('combo').textContent=state.combo;
 }
 function mark(e){
@@ -107,10 +108,12 @@ function mark(e){
  const label=q('caption');
  if(e.type==='hit'){
   lastHit=e.t;label.value=Math.abs(e.error)<.048?'ピッタリ！':'ナイス！';label.className='live';
+  window.MobGameplayFX?.signal(Math.abs(e.error)<.048?'precision':'gain',1,'回',q('hits'));
   if(audio?.state==='running')beep(audio.currentTime,570+Math.min(state.combo,12)*32,.067,.125,'triangle',1.39);
  }else{label.value='ミス';label.className='live miss';}
 }
 function showDone(){
+ window.MobGameplayFX?.stop();
  mode='result';stopTones();screen.dataset.playing='false';
  q('result').hidden=false;q('result').classList.toggle('perfect',state.hits===BEATS.length);
  q('rank').textContent=state.hits===BEATS.length?'パーフェクト！':'チャレンジ終了';q('final').textContent=state.hits+' 回';
@@ -128,7 +131,7 @@ function frame(now){
 }
 function start(){
  cancelAnimationFrame(raf);stopTones();
- state=life();lastHit=-99;elapsed=0;origin=performance.now();mode='play';screen.dataset.playing='true';
+ state=life();lastHit=-99;elapsed=0;origin=performance.now();mode='play';screen.dataset.playing='true';window.MobGameplayFX?.begin(screen,{key:'dendenRabbitEscape',fxFamily:'beat'},()=>mode==='play');
  q('intro').hidden=true;q('result').hidden=true;q('caption').value='';go.innerHTML='ジャンプ <span>SPACE</span>';q('tip').textContent='線が黄色いラインに重なった瞬間にタップ';
  draw(0);refresh(0);unlock();raf=requestAnimationFrame(frame);
 }

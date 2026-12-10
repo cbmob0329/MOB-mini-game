@@ -52,7 +52,7 @@
     const held=new Set(),disposeStick=kind===0?root.MobPartyControls.stick(screen.querySelector('#seasonStick'),held,()=>active&&!ended):()=>{};
     const particles=[];
     function burst(x,y,color,text){for(let i=0;i<10;i++)particles.push({x,y,vx:(Math.random()-.5)*.3,vy:-.12-Math.random()*.18,life:.6,max:.6,size:2+Math.random()*2,color});if(text)particles.push({x,y:y-.05,vx:0,vy:-.08,life:.9,max:.9,text,color});if(particles.length>100)particles.splice(0,particles.length-100);}
-    function points(n){score=clamp(Math.round(n),0,100);scoreEl.innerHTML=score+' <small>pt</small>';scoreEl.animate?.([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:180});}
+    function points(n){const previous=score;score=clamp(Math.round(n),0,100);if(active&&score>previous)root.MobGameplayFX?.signal('gain',score-previous,'点',scoreEl);scoreEl.innerHTML=score+' <small>pt</small>';scoreEl.animate?.([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:180});}
     function finish(note,title='FINISH'){if(ended)return;ended=true;active=false;endTitle=title;observer.disconnect();disposeStick();hands.forEach(b=>b.disabled=true);if(action)action.disabled=true;status.textContent='FINISH';hint.textContent=note;setTimeout(()=>{if(valid())api.done(score,note);},1100);}
     const nowTime=event=>inputSeconds(event,performance.now(),origin);
     // Catching area matches the basket at the center; the stick has acceleration and no teleport.

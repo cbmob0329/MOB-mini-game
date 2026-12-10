@@ -62,11 +62,13 @@
       await buttons(['START'],()=>{start=performance.now();});if(!valid())return null;
       const clock=screen.querySelector('#bombTime'),bomb=screen.querySelector('.bomb-stopwatch');
       let raf,stopped=false,timeout;
+      if(!root?.MobGamePreviewActive)root?.MobGameplayFX?.begin(screen,{key:'focusBombMob',fxFamily:'impact'},valid);
       bomb.classList.add('ticking');screen.querySelector('#bombMeasure').textContent='1秒ちょうどでSTOP！';
       const frame=now=>{if(!valid()||stopped)return;clock.textContent=hidden?'?.?????':(Math.max(0,Math.min(3000,now-start))/1000).toFixed(5);raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);
       const timedOut=await Promise.race([buttons(['STOP'],()=>{stop=performance.now();}).then(()=>false),new Promise(resolve=>{timeout=setTimeout(()=>resolve(true),3000);})]);
       stopped=true;clearTimeout(timeout);cancelAnimationFrame(raf);if(!valid())return null;
       const record=bombRecord(timedOut?3000:Math.min(3000,stop-start)),{elapsed,error}=record;
+      if(!hidden&&!timedOut&&error<=30)root?.MobGameplayFX?.signal('precision',0,'',clock);
       clock.textContent=hidden?'?.?????':(elapsed/1000).toFixed(5);bomb.classList.remove('ticking');bomb.classList.add(hidden?'stopped':timedOut?'exploded':error<=30?'defused':'stopped');
       screen.querySelector('#bombMeasure').textContent=hidden?'記録を封印しました。全員が終わるまで秘密です！':(timedOut?'爆発！ 自動停止 / ':'')+'1.00000秒との差 '+(error/1000).toFixed(5)+'秒';beep(hidden?650:error<=30?1100:timedOut?120:450,150,.03);
       if(!(await next(hidden?'記録を保存 · 次へ →':'記録を確認 · 次へ →')))return null;return record;

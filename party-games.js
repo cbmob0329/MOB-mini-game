@@ -68,12 +68,14 @@
         shell(api.games[index].title,`${standings(slots.slice(page,page+4),true,false)}<p class="party-event-call">${slots.length}人がエントリー！ ${page+1}〜${Math.min(page+4,slots.length)}人目<br>スマホを順番に渡して挑戦しよう。</p><div id="eventChoices"></div>`);
         await choice([page+4<slots.length?'次の出場者を見る →':'全員準備OK · スタート']);if(!api.valid(ownRun))return;
       }
+      if(!window.MobGamePreviewActive)window.MobGameplayFX?.begin(screen,api.games[index],()=>api.valid(ownRun));
       if(key==='deathGameChallenge')await doors(slots,ownRun);
       else if(key==='colorBridgeParty')await bridge(slots,ownRun);
       else if(key==='treasureRuneParty')await runeVault(slots,ownRun);
       else if(key==='treasureDuoParty')await duoVault(slots,ownRun);
       else await treasure(slots,ownRun);
       if(!api.valid(ownRun))return;
+      window.MobGameplayFX?.stop();
       const ordered=[...slots].sort((a,b)=>b.score-a.score);
       api.beep(940,120,.025);
       shell('RESULT',`<p class="party-event-call">${esc(ordered[0].name)} がトップ！ ${ordered[0].score} pt<br>全${ordered.length}人 · 一覧をスクロールして確認</p><div class="result-scroll-list" tabindex="0" aria-label="全出場者の結果">${standings(ordered,true,false)}</div><div id="eventChoices"></div>`);
