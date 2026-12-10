@@ -1,7 +1,7 @@
 /* Shared by the collection score bridge, standalone game and tests. */
 ((root)=>{
   'use strict';
-  const TRAIN_MS=8000, LEAD_MS=3000;
+  const TRAIN_MS=8000, LEAD_MS=3000, MITT_EXTENSION_MS=300, TELEGRAPH_MS=125, MIN_END_SPACING_MS=150;
   const VALUES=Object.freeze([2,4,6,3,5,8,2,7,4,3,9,5,2,6,4,8,3,5,10,4,3,7,2,6,5,8,4,3,9,6]);
   const integer=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -11,18 +11,34 @@
     let z=(seed>>>0)||1;const rnd=()=>{z^=z<<13;z^=z>>>17;z^=z<<5;return (z>>>0)/0x100000000;};
     const points=shuffle(VALUES,rnd);
     let sectors=[],prev=-1;
-    return points.map((value,id)=>{
+    const scheduled=points.map((value,id)=>{
       if(!sectors.length){sectors=shuffle([0,1,2,3,4,5,6,7,8],rnd);if(sectors[0]===prev)sectors.push(sectors.shift());}
       const sector=sectors.shift();prev=sector;
-      const life=value>=7?210:value>=5?350:500;
+      const life=(value>=7?210:value>=5?350:500)+MITT_EXTENSION_MS;
       const from=170+id*252+Math.floor(rnd()*32);
-      return Object.freeze({id,value,sector,from,until:from+life,life,dir:rnd()<.5?-1:1});
+      return {id,value,sector,from,life,dir:rnd()<.5?-1:1};
+    });
+    // Move only the tail that would cross the bell, maintaining an ordered cadence.
+    let latest=TRAIN_MS+MIN_END_SPACING_MS;
+    for(let i=scheduled.length-1;i>=0;i--){
+      const t=scheduled[i];t.from=Math.min(t.from,TRAIN_MS-t.life,latest-MIN_END_SPACING_MS);latest=t.from;
+    }
+    const busyUntil=Array(9).fill(-Infinity);
+    return scheduled.map(t=>{
+      // Extended windows can meet at the shuffle seam. Keep separate tappable lanes.
+      const early=t.from-TELEGRAPH_MS;
+      const sector=busyUntil[t.sector]<=early?t.sector:busyUntil.findIndex(until=>until<=early);
+      const until=t.from+t.life;
+      busyUntil[sector]=until;
+      return Object.freeze({...t,sector,until});
     });
   }
-  function positions(target,t){
+  const isHittable=(target,t)=>t>=target.from&&t<target.until&&t<TRAIN_MS;
+  function positions(target,t,limits){
     const col=target.sector%3,row=Math.floor(target.sector/3);
     const q=clamp((t-target.from)/target.life,0,1);
-    return {x:(24+26*col)+target.dir*(q-.5)*15,y:(23+22*row)+Math.sin((q-.5)*Math.PI)*6};
+    return {x:(24+26*col)+target.dir*(q-.5)*(limits?.x??15),
+      y:(23+22*row)+Math.sin((q-.5)*Math.PI)*(limits?.y??6)};
   }
   function verify(seed,hits){
     if(!integer(seed,0,0xffffffff)||!Array.isArray(hits)||hits.length>VALUES.length||new Set(hits).size!==hits.length||!hits.every(i=>integer(i,0,VALUES.length-1)))return null;
@@ -49,7 +65,7 @@
     const lock=950+index*320;
     return t>=lock?Number(final[index]):Math.floor(t/(37+index*11)+3*index)%10;
   }
-  const api={TRAIN_MS,LEAD_MS,plan,positions,verify,decision,exchanges,slotDigit};
+  const api={TRAIN_MS,LEAD_MS,TELEGRAPH_MS,plan,isHittable,positions,verify,decision,exchanges,slotDigit};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.MobMiniBoxing=api;
 })(globalThis);

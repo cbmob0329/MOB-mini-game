@@ -17,8 +17,14 @@
  let list=[],hitIds=[],hits=new Set(),live=new Map(),points=null,decision,attack=[],lastAttack=-1,displayed=null;
  let ringEnd=0,resultDigits='000',readyActor=null;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- let celAspect=1;
- new ResizeObserver(()=>{const r=stage.getBoundingClientRect();if(r.width&&r.height)celAspect=(r.width/480)/(r.height/320);}).observe(stage);
+ let celAspect=1,mittDrift=null;
+ new ResizeObserver(()=>{
+   const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+   celAspect=(r.width/480)/(r.height/320);
+   // Keep each center outside a neighbor's tappable rectangle on short phone stages.
+   const safeHalf=clamp(window.innerWidth*.2,66,88)/2+3;
+   mittDrift={x:clamp(26-safeHalf/r.width*100,0,15),y:clamp((22-safeHalf/r.height*100)/2,0,6)};
+ }).observe(stage);
  function unlock(){
    if(!sound||audio?.state==='running')return;
    try{audio??=new(window.AudioContext||window.webkitAudioContext)();gain??=audio.createGain();gain.gain.value=.32;gain.connect(audio.destination);void audio.resume().catch(()=>{});}catch{}
@@ -73,16 +79,16 @@
    if(e?.type==='click'&&e.detail!==0)return;
    if(document.hidden||phase!=='train'||hits.has(target.id))return;
    const elapsed=performance.now()-begin;
-   if(elapsed<target.from||elapsed>target.until||elapsed>=E.TRAIN_MS)return;
+   if(!E.isHittable(target,elapsed))return;
    hits.add(target.id);hitIds.push(target.id);
-   const pos=E.positions(target,elapsed);live.get(target.id)?.remove();live.delete(target.id);burst(pos.x,pos.y,5);smack(target.value>=7);
+   const pos=E.positions(target,elapsed,mittDrift);live.get(target.id)?.remove();live.delete(target.id);burst(pos.x,pos.y,5);smack(target.value>=7);
  }
  function training(t){
    const tenths=Math.ceil((E.TRAIN_MS-t)/100);
    if(tenths!==clock){clock=tenths;say('ミットをタップ！　残り '+(tenths/10).toFixed(1)+'秒');}
    for(const target of list){
      if(t>=target.until||hits.has(target.id)){live.get(target.id)?.remove();live.delete(target.id);continue;}
-     if(t<target.from-125)continue;
+     if(t<target.from-E.TELEGRAPH_MS)continue;
      let button=live.get(target.id);
      if(!button){
        button=document.createElement('button');button.type='button';button.className='mitt'+(target.value>=7?' rare':'');
@@ -93,9 +99,9 @@
        button.addEventListener('click',e=>onPad(target,e));
        live.set(target.id,button);$('targets').append(button);
      }
-     const active=t>=target.from;
+     const active=E.isHittable(target,t);
      if(button.disabled===active){button.disabled=!active;button.classList.toggle('telegraph',!active);}
-     const pos=E.positions(target,t);button.style.left=pos.x+'%';button.style.top=pos.y+'%';
+     const pos=E.positions(target,t,mittDrift);button.style.left=pos.x+'%';button.style.top=pos.y+'%';
    }
  }
  const FW=168,FH=180,W=480,H=320;

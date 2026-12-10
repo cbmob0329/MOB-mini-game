@@ -17262,7 +17262,7 @@ function startSitePort(def,p,humanIndex,runId){
   if(!type)return;
   frame.title=def.title;
   frame.className='console-port-frame';
-  const portVersion=def.sitePort==='boxing-challenge'?'boxing-2':'mob-port1';
+  const portVersion=def.sitePort==='boxing-challenge'?'mitt-plus300':'mob-port1';
   frame.src='./ports/'+def.sitePort+'/?v='+portVersion+'&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let submitted=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
