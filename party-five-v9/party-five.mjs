@@ -1,3 +1,4 @@
+import {FEAST_MENU,paintFeastPlate,paintFeastFood} from './feast-food.mjs';
 /* MOB PARTY owner-authorized five games, pinned v9 df09eee29b70d862d8fa93d752eeb43259f50a59.
  No host DOM, navigation, accounts, storage, networking or excluded game binaries. */
 const partyFiveScope={};
@@ -71,6 +72,8 @@ function painter(state){
  const ops=[],emit=(op,v)=>ops.push({op,...v});
  const g={
  image(name,x,y,w,h){emit('image',{name,x,y,w,h})},
+ feastPlate(kind,shift){emit('feastPlate',{kind,shift})},
+ feastFood(kind,poly,whole,dx,dy,angle,cut){emit('feastFood',{kind,poly,whole,dx,dy,angle,cut})},
  light(x,y,r,color){emit('light',{x,y,r,color})},
  box(x,y,w,h,fill,stroke){if(w<0||h<0)return;emit('box',{x,y,w,h,fill,stroke})},
  path(d,fill,stroke,width=2){emit('path',{d,fill,stroke,width})},
@@ -174,6 +177,8 @@ function frame(s,viewHeight=600){
 }
 function paint(ctx,ops,hero){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.lineCap='round';ctx.lineJoin='round';for(const o of ops){ctx.lineWidth=o.width||2;ctx.fillStyle=o.fill||o.color||'#fff';ctx.strokeStyle=o.stroke||o.color||'#152338';switch(o.op){
  case'scaleY':ctx.scale(1,o.factor);break;
+ case'feastPlate':paintFeastPlate(ctx,o);break;
+ case'feastFood':paintFeastFood(ctx,o);break;
  case'image':{
  const custom=o.name==='canyon'&&L.assets?.ownerCanyon;
  const img=custom?.complete&&custom.naturalWidth?custom:L.assets?.[o.name];
@@ -440,11 +445,26 @@ function shapeArea(p){return Math.abs(p.reduce((a,v,i)=>{let q=p[(i+1)%p.length]
 function inside(p,v){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a.y>v.y)!==(b.y>v.y)&&v.x<(b.x-a.x)*(v.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
 function clip(p,a,b,side){let dx=b.x-a.x,dy=b.y-a.y,f=q=>side*(dx*(q.y-a.y)-dy*(q.x-a.x)),out=[];for(let i=0;i<p.length;i++){let x=p[i],y=p[(i+1)%p.length],u=f(x),v=f(y);if(u>=0)out.push(x);if((u>=0)!==(v>=0)){let k=u/(u-v);out.push({x:x.x+(y.x-x.x)*k,y:x.y+(y.y-x.y)*k})}}return out}
 const cakeShapes=[Array.from({length:24},(_,i)=>({x:240+Math.cos(i*TAU/24)*112,y:317+Math.sin(i*TAU/24)*95})),[{x:140,y:395},{x:133,y:285},{x:220,y:215},{x:335,y:285},{x:300,y:398}],[{x:117,y:246},{x:352,y:246},{x:351,y:395},{x:225,y:395},{x:225,y:330},{x:118,y:330}]];
-add(201,'ごちそうを半分こ','面積カット','パティシエのガーデンテラス','ケーキの外から外へ線を引いて半分こ。','3皿を同じ面積の2切れに。','切る線は離すまで調整OK。見た目の中心と面積の半分は違う。',{
+add(201,'ごちそうを半分こ','面積カット','パティシエのガーデンテラス','ごちそうの外から外へ線を引いて半分こ。','3皿を同じ面積の2切れに。','切る線は離すまで調整OK。見た目の中心と面積の半分は違う。',{
  init(s){Object.assign(s,{at:0,cut:null,knife:null,hold:0,parts:null,ratings:[],transition:0});s.cakes=cakeShapes.map((poly,i)=>{let angle=i===0?0:L.rand(s,-.8,.8),cx=240,cy=317;return poly.map(v=>({x:cx+(v.x-cx)*Math.cos(angle)-(v.y-cy)*Math.sin(angle),y:cy+(v.x-cx)*Math.sin(angle)+(v.y-cy)*Math.cos(angle)}))})},
- input(s,t,p){if(s.hold||s.transition>0||s.at>=3)return;if(t==='down')s.knife={a:{...p},b:{...p}};if(t==='move'&&s.knife)s.knife.b={...p};if(t==='cancel')s.knife=null;if(t==='up'&&s.knife){let {a}=s.knife,b=p,poly=s.cakes[s.at];s.knife=null;if(Math.hypot(b.x-a.x,b.y-a.y)<140||inside(poly,a)||inside(poly,b)){say(s,'ケーキの外から外まで切ろう');return}let left=clip(poly,a,b,1),right=clip(poly,a,b,-1),whole=shapeArea(poly),la=shapeArea(left),ra=shapeArea(right);if(la<whole*.04||ra<whole*.04){say(s,'ケーキを横切る線を引こう');return}let diff=Math.abs(la-ra)/whole,q=C(1-Math.max(0,diff-.015)/.50,0,1);s.pendingPoints=q*100/3;s.ratings.push({left:la/whole,right:ra/whole,q});s.cut={a,b};const cutT=Math.max(0,Math.min(1,((240-a.x)*(b.x-a.x)+(317-a.y)*(b.y-a.y))/((b.x-a.x)**2+(b.y-a.y)**2)));L.markInk(s,a.x+(b.x-a.x)*cutT,a.y+(b.y-a.y)*cutT);s.parts=[left,right];s.hold=1.05;say(s,q===1?'ぴったり半分こ！':Math.round(la/whole*100)+'：'+Math.round(ra/whole*100)+' に切れた')}} ,
+ input(s,t,p){if(s.hold||s.transition>0||s.at>=3)return;if(t==='down')s.knife={a:{...p},b:{...p}};if(t==='move'&&s.knife)s.knife.b={...p};if(t==='cancel')s.knife=null;if(t==='up'&&s.knife){let {a}=s.knife,b=p,poly=s.cakes[s.at];s.knife=null;if(Math.hypot(b.x-a.x,b.y-a.y)<140||inside(poly,a)||inside(poly,b)){say(s,'ごちそうの外から外まで切ろう');return}let left=clip(poly,a,b,1),right=clip(poly,a,b,-1),whole=shapeArea(poly),la=shapeArea(left),ra=shapeArea(right);if(la<whole*.04||ra<whole*.04){say(s,'ごちそうを横切る線を引こう');return}let diff=Math.abs(la-ra)/whole,q=C(1-Math.max(0,diff-.015)/.50,0,1);s.pendingPoints=q*100/3;s.ratings.push({left:la/whole,right:ra/whole,q});s.cut={a,b};const cutT=Math.max(0,Math.min(1,((240-a.x)*(b.x-a.x)+(317-a.y)*(b.y-a.y))/((b.x-a.x)**2+(b.y-a.y)**2)));L.markInk(s,a.x+(b.x-a.x)*cutT,a.y+(b.y-a.y)*cutT);s.parts=[left,right];s.hold=1.05;say(s,q===1?'ぴったり半分こ！':Math.round(la/whole*100)+'：'+Math.round(ra/whole*100)+' に切れた')}} ,
  update(s,dt){s.transition=Math.max(0,s.transition-dt);if(s.hold){s.hold=Math.max(0,s.hold-dt);if(!s.hold){s.score+=s.pendingPoints||0;s.pendingPoints=0;s.at++;if(s.at===3){if(s.ratings.some(q=>q.q<1-1e-8))s.score=Math.min(99,s.score);end(s);return}s.transition=.32;s.parts=null;s.cut=null;say(s,'次のお皿へ！')}}},
- draw(s,g){let shift=s.transition>0?Math.pow(s.transition/.32,2)*470:(s.at<2&&s.hold>0&&s.hold<.25?-470*Math.pow(1-s.hold/.25,2):0);g.ellipse(240+shift,355,155,112,'#d5e8e1','#8fa8aa',4);g.ellipse(240+shift,345,144,101,'#fff3d7','#b7d0c7',3);let polys=s.parts||[s.cakes[Math.min(s.at,2)]];for(let i=0;i<polys.length;i++){let dx=shift,dy=0;if(s.parts){let a=s.cut.a,b=s.cut.b,d=Math.hypot(b.x-a.x,b.y-a.y),k=(i?-1:1)*Math.min(1,(1.05-s.hold)/.4)*15;dx=shift-(b.y-a.y)/d*k;dy=(b.x-a.x)/d*k}let pp=polys[i].map(v=>[v.x+dx,v.y+dy]);g.poly(pp.map(v=>[v[0],v[1]+17]),'#9a5d3c','#71432f');g.poly(pp,'#f1cc84','#a87542');let original=s.cakes[Math.min(s.at,2)];for(const p of original.filter((_,n)=>n%3===0)){let q={x:p.x*.75+60,y:p.y*.75+80};if(inside(original,q)){if(s.parts){for(const [ox,oy,r,color] of [[0,0,8,'#be6171'],[-2,-3,2,'#ffd4b6']]){let disc=Array.from({length:24},(_,n)=>({x:q.x+ox+Math.cos(n*TAU/24)*r,y:q.y+oy+Math.sin(n*TAU/24)*r}));let piece=clip(disc,s.cut.a,s.cut.b,i===0?1:-1);if(piece.length>2)g.poly(piece.map(v=>[v.x+dx,v.y+dy]),color)}}else{g.circle(q.x+dx,q.y+dy,8,'#be6171');g.circle(q.x+dx-2,q.y+dy-3,2,'#ffd4b6')}}}}if(s.knife){g.line(s.knife.a.x,s.knife.a.y,s.knife.b.x,s.knife.b.y,'#fff7cf',4);g.circle(s.knife.b.x,s.knife.b.y,8,'#f6d997')}if(s.parts){let r=s.ratings.at(-1);g.round(85,429,94,42,12,'#17374cf0','#d8e2c966',1);g.round(301,429,94,42,12,'#17374cf0','#d8e2c966',1);g.text(Math.round(r.left*100)+'%',132,459,25,'#ffe4a3');g.text(Math.round(r.right*100)+'%',348,459,25,'#ffe4a3')}dots(g,s.at,3);hud(g,'外から外へ1本スワイプ',Math.min(3,s.at+1)+'皿目　同じ大きさの2切れに')}
+ draw(s,g){
+  const kind=Math.min(s.at,2),whole=s.cakes[kind],ref=cakeShapes[kind];
+  const heading=poly=>Math.atan2(poly[1].y-poly[0].y,poly[1].x-poly[0].x);
+  const angle=heading(whole)-heading(ref);
+  let shift=s.transition>0?Math.pow(s.transition/.32,2)*470:(s.at<2&&s.hold>0&&s.hold<.25?-470*Math.pow(1-s.hold/.25,2):0);
+  g.feastPlate(kind,shift);
+  const polys=s.parts||[whole];
+  for(let i=0;i<polys.length;i++){
+   let dx=shift,dy=0;
+   if(s.parts){let a=s.cut.a,b=s.cut.b,d=Math.hypot(b.x-a.x,b.y-a.y),k=(i?-1:1)*Math.min(1,(1.05-s.hold)/.4)*15;dx=shift-(b.y-a.y)/d*k;dy=(b.x-a.x)/d*k;}
+   g.feastFood(kind,polys[i],whole,dx,dy,angle,s.cut);
+  }
+  if(s.knife){g.line(s.knife.a.x,s.knife.a.y,s.knife.b.x,s.knife.b.y,'#402f37',7);g.line(s.knife.a.x,s.knife.a.y,s.knife.b.x,s.knife.b.y,'#fff7cf',3);g.circle(s.knife.b.x,s.knife.b.y,8,'#f6d997')}
+  if(s.parts){let r=s.ratings.at(-1);g.round(85,429,94,42,12,'#17374cf0','#d8e2c966',1);g.round(301,429,94,42,12,'#17374cf0','#d8e2c966',1);g.text(Math.round(r.left*100)+'%',132,459,25,'#ffe4a3');g.text(Math.round(r.right*100)+'%',348,459,25,'#ffe4a3')}
+  dots(g,s.at,3);hud(g,FEAST_MENU[kind],Math.min(3,s.at+1)+'皿目　外から外へ1本スワイプ');
+ }
 });
 })(Lab);
 
