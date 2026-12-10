@@ -19,16 +19,38 @@
       panel.style.setProperty('--competition-height',height+'px');
     }
   }
+  const repairs=new WeakMap();
+  function clearRepair(el){
+    const previous=repairs.get(el);if(!previous)return;
+    for(const [key,{before,priority,applied}] of Object.entries(previous)){
+      if(el.style.getPropertyValue(key)!==applied||el.style.getPropertyPriority(key)!=='important')continue;
+      if(before)el.style.setProperty(key,before,priority);else el.style.removeProperty(key);
+    }
+    repairs.delete(el);
+  }
+  function applyRepair(el,color){
+    const previous={};
+    for(const [key,value] of [['color',color],['text-shadow','none']]){
+      previous[key]={before:el.style.getPropertyValue(key),priority:el.style.getPropertyPriority(key)};
+      el.style.setProperty(key,value,'important');
+      previous[key].applied=el.style.getPropertyValue(key);
+    }
+    repairs.set(el,previous);
+  }
   function repair(screen){
     if(!screen)return;
     fitMenus(screen);
     const humans=new Set(root.MobHumanPortraits||[]);for(const img of screen.querySelectorAll('img')){if(img.dataset.human==='true'||humans.has(img.getAttribute('src'))){const row=img.closest('.festival-row,.league-rank,.league-team-card,.variant-row,.ready-card,.result-row,.ranking-row,.result-card,.rank-row,.player-row,.result-item,.score-row,.party-result-row,tr');if(row)row.classList.add('human-banner');}}
-    for(const el of screen.querySelectorAll('button,span,b,strong,small,label,p,h1,h2,h3,em,output,div')){
+    const nodes=screen.querySelectorAll('button,span,b,strong,small,label,p,h1,h2,h3,em,output,div');
+    // The menu reel can attach its dark artwork after the initial repair. Stale
+    // inline foregrounds from a previous light background must not beat that theme.
+    for(const el of nodes)clearRepair(el);
+    for(const el of nodes){
       if(!Array.from(el.childNodes).some(n=>n.nodeType===3&&n.textContent.trim()))continue;
       const s=getComputedStyle(el),fg=rgb(s.color);if(!fg)continue;
       let node=el,bg=null;
       while(node&&node!==document.body){const c=getComputedStyle(node);if(c.backgroundImage!=='none')break;bg=rgb(c.backgroundColor);if(bg)break;node=node.parentElement;}
-      if(!bg)continue;const color=readable(fg,bg);if(color){el.style.setProperty('color',color,'important');el.style.setProperty('text-shadow','none','important');}
+      if(!bg)continue;const color=readable(fg,bg);if(color)applyRepair(el,color);
     }
   }
   // Fixed-coordinate worlds use the same scale for rendering and camera limits.

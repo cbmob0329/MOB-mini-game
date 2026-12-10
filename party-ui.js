@@ -57,10 +57,22 @@
     function selectCharacter(){
       window.MobCharacterSelect.show({screen,esc,count,index:selected.length,slots:selected,top:api.gameTop,beep:api.beep,
         back:()=>{if(selected.length){selected.pop();selectCharacter();}else if(count>1)chooseCount();else api.home();},
-        confirm:c=>{selected.push(c.id);const p=api.players.find(p=>p.id==='p'+selected.length);p.img=c.img;p.name=c.name;p.characterRank=c.rank;if(selected.length<count)selectCharacter();else openQuickCatalog();}
+        confirm:c=>{selected.push(c.id);const p=api.players.find(p=>p.id==='p'+selected.length);p.img=c.img;p.name=c.name;p.characterRank=c.rank;if(selected.length<count)selectCharacter();else openQuickCatalog(count===1);}
       });
     }
-    function openQuickCatalog(){api.configure(count,false);library(1);}
+    function openQuickCatalog(soloConfirmed){
+      api.configure(count,false);library(1);
+      if(!soloConfirmed||!settings.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const countPlate=screen.querySelector('.catalog-count');
+      if(!countPlate)return;
+      const effect=document.createElement('span');
+      effect.className='mob-catalog-confirm';
+      effect.setAttribute('aria-hidden','true');
+      // Draw outside the number face; the original count, artwork and targets are untouched.
+      effect.innerHTML='<svg viewBox="0 0 96 72" preserveAspectRatio="none" focusable="false"><g class="mob-fx-top" stroke="#221724" stroke-width="1.6" stroke-linejoin="round"><path fill="#ffe698" d="M-2 13 3 3l6 2L16-6l4 6 12-2-7 6-11 2-5 7-3-3Z"/><path fill="#ff9a63" d="m67 0 13-6 3 5 10 1-4 4-11-1Z"/><path fill="#ffdc8f" d="m95 11 9-7-3 10-5 1z"/></g><g class="mob-fx-bottom" stroke="#221724" stroke-width="1.6" stroke-linejoin="round"><path fill="#ff9a63" d="m-4 62 4 7 11 2-7 3-7-3Z"/><path fill="#ffe698" d="m57 73 13-4 8-9 4 4 8-9-1 7 10-2-8 10-12 2-9 5z"/></g></svg>';
+      countPlate.append(effect);
+      window.setTimeout(()=>effect.remove(),720);
+    }
     function returnToCharacters(){selected.pop();selectCharacter();}
     function library(target,cup=false,restore=null){
       window.MobCatalogReturn=null;
