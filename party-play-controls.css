@@ -1,0 +1,105 @@
+/* Arcade cabinet hardware, shared by gameplay families and the collection ports. */
+#screen.gameplay-fit button[data-mob-key],
+html.embedded :is(#action,#go,#sound),
+#screen.gameplay-fit .five-v9-shell button[data-pause]{
+  --key-top:#ffe5a8; --key-base:#efb66f; --key-shadow:#87543b;
+  --key-line:#f8dfb7; --key-ink:#222031; --key-glyph:url('art/play-controls/go.svg');
+  box-sizing:border-box;min-width:44px;min-height:44px;
+  color:var(--key-ink)!important;text-shadow:none!important;
+  border:1px solid var(--key-line)!important;
+  border-radius:11px 11px 9px 9px!important;
+  background:linear-gradient(180deg,var(--key-top) 0 38%,var(--key-base) 100%)!important;
+  box-shadow:inset 0 -4px var(--key-shadow),inset 0 2px #fff9debc,0 2px 0 #0d101b!important;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+#screen.gameplay-fit button[data-mob-key]:not([data-mob-legend])::before,
+html.embedded :is(#action,#go,#sound)::before,
+#screen.gameplay-fit .five-v9-shell button[data-pause]::before{
+  content:""; display:inline-block; width:1.05em;height:1.05em;vertical-align:-.16em;
+  margin-inline-end:.34em;background:currentColor;pointer-events:none;
+  mask:var(--key-glyph) center/contain no-repeat;-webkit-mask:var(--key-glyph) center/contain no-repeat;
+}
+#screen.gameplay-fit button[data-mob-key]:is([data-mob-key="left"],[data-mob-key="right"],[data-mob-key="up"],[data-mob-key="down"]){
+  --key-top:#d8f9eb;--key-base:#8fdaca;--key-shadow:#477b74;--key-line:#d2f3e7;
+  --key-glyph:url('art/play-controls/direction.svg');--key-ink:#182940;
+}
+button[data-mob-key="left"]::before{rotate:180deg}
+button[data-mob-key="up"]::before{rotate:-90deg}
+button[data-mob-key="down"]::before{rotate:90deg}
+#screen.gameplay-fit button[data-mob-key="shoot"]{
+  --key-top:#fbd2d9;--key-base:#f58f9d;--key-shadow:#96485e;--key-line:#ffd7da;--key-glyph:url('art/play-controls/shoot.svg');
+}
+#screen.gameplay-fit button[data-mob-key="dive"]{
+  --key-top:#d4f2ff;--key-base:#89c9ed;--key-shadow:#4e799a;--key-line:#dff7ff;--key-glyph:url('art/play-controls/dive.svg');
+}
+#screen.gameplay-fit button[data-mob-key="jump"]{
+  --key-top:#ebe2fb;--key-base:#cbb2f4;--key-shadow:#775a9f;--key-line:#f2e7ff;--key-glyph:url('art/play-controls/jump.svg');
+}
+#screen.gameplay-fit button[data-mob-key="stop"]{
+  --key-top:#ffd8b3;--key-base:#ffa677;--key-shadow:#9f5944;--key-line:#ffe4be;--key-glyph:url('art/play-controls/stop.svg');
+}
+#screen.gameplay-fit button[data-mob-key="grab"]{
+  --key-top:#fff3b9;--key-base:#e7ca73;--key-shadow:#857347;--key-line:#fff1b3;--key-glyph:url('art/play-controls/grab.svg');
+}
+#screen.gameplay-fit button[data-mob-key="guard"],html.embedded button#sound{
+  --key-top:#d8e8ff;--key-base:#a4bbeb;--key-shadow:#516a9c;--key-line:#deeaff;--key-glyph:url('art/play-controls/guard.svg');
+}
+#screen.gameplay-fit button[data-mob-key="spin"],html.embedded :is(#action,#go){
+  --key-top:#ffdfb6;--key-base:#f8a1a8;--key-shadow:#915670;--key-line:#ffe7c5;--key-glyph:url('art/play-controls/spin.svg');
+}
+html.embedded .screen[data-playing="true"] button#go{--key-glyph:url("art/play-controls/jump.svg");}
+html.embedded button#sound{--key-glyph:url('art/play-controls/sound.svg');min-width:81px;}
+#screen.gameplay-fit .five-v9-shell button[data-pause]{--key-glyph:url('art/play-controls/pause.svg');min-width:82px;}
+#screen.gameplay-fit button[data-mob-key]:active:not(:disabled),
+html.embedded :is(#action,#go,#sound):active:not(:disabled),
+#screen.gameplay-fit .five-v9-shell button[data-pause]:active:not(:disabled){
+  box-shadow:inset 0 -1px var(--key-shadow),inset 0 3px #18132335!important;
+}
+#screen.gameplay-fit button[data-mob-key]:focus-visible,
+html.embedded :is(#action,#go,#sound):focus-visible,
+#screen.gameplay-fit .five-v9-shell button[data-pause]:focus-visible{
+  outline:3px solid #89e4dc!important;outline-offset:2px;
+}
+#screen.gameplay-fit button[data-mob-key]:disabled,
+html.embedded :is(#action,#go,#sound):disabled{
+  border-color:#dfd3ce!important;color:#30283c!important;opacity:.68;
+}
+#screen.gameplay-fit:has(>.console-port-frame,>.five-v9-shell){padding:6px 8px max(9px,env(safe-area-inset-bottom))!important;}
+#screen.gameplay-fit>.console-port-frame{
+  box-sizing:border-box;width:min(100%,920px);height:100%;border:1px solid #56766f;
+  background:#182632;border-radius:13px;box-shadow:0 2px 0 #1a242c;
+}
+#screen.gameplay-fit .five-v9-shell{
+  height:100%;border:1px solid #56766f;border-radius:13px;background-color:#182632;
+}
+#screen.gameplay-fit .five-v9-shell header{
+  background:#222439;border-bottom:2px solid #906679;color:#fff0d6;
+}
+#screen.gameplay-fit .five-v9-shell [data-five-help]{border-left-color:#f5c78e;}
+
+@media(orientation:portrait){
+  html.embedded body:has(.cabinet){display:block;min-height:0;height:100dvh;background:#182632;}
+  html.embedded .cabinet{width:100%;padding:5px 5px 7px;}
+  html.embedded .cabinet > header{
+    margin:0 0 5px;min-height:38px;padding:4px 8px;border-radius:9px;
+    border-bottom:2px solid #906679;background:#222439;color:#fff0d6;
+  }
+  html.embedded .shell{
+    display:flex;flex-direction:column;height:100dvh;min-height:0;width:100%;padding:5px 5px 7px;
+    background:#182632;
+  }
+  html.embedded .shell>header{
+    display:flex;align-items:center;flex:none;min-height:38px;margin:0 0 5px;padding:4px 8px;border-radius:9px;
+    border-bottom:2px solid #906679;background:#222439;color:#fff0d6;
+  }
+  html.embedded .shell>header .eyebrow{display:none;}
+  html.embedded .shell>header h1{font-size:clamp(16px,4vw,23px);margin:1px 0;}
+  html.embedded .shell .screen{
+    display:grid;flex:1 1 auto;min-height:0;grid-template:"top" auto "world" minmax(0,1fr) "input" auto/minmax(0,1fr);
+    border:1px solid #a77c9c;border-radius:10px;
+  }
+  html.embedded .shell .hud{grid-area:top;height:37px;}
+  html.embedded .shell .viewport{grid-area:world;display:grid;place-items:center;min-height:0;}
+  html.embedded .shell .viewport canvas{width:100%;height:100%;min-height:0;object-fit:contain;}
+  html.embedded .shell .controls{grid-area:input;}
+}

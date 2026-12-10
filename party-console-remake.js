@@ -18,7 +18,7 @@
    }
  }
  function ticket(node,kind){
-   if(node.dataset.consoleStyled)return;node.dataset.consoleStyled=kind;
+   if(node.dataset.consoleStyled||node.closest(".mob-showtime"))return;node.dataset.consoleStyled=kind;
    const band=document.createElement('span');band.className='console-ticket-band';band.setAttribute('aria-hidden','true');band.innerHTML='<i></i> '+words[kind]+' <i></i>';node.prepend(band);
    if(kind==='reward')[...node.querySelectorAll(':scope > section,:scope > article,:scope > div,:scope > canvas')].forEach((p,i)=>{p.classList.add('console-award-arrival');p.style.setProperty('--award-delay',Math.min(i,7)*75+'ms');});
  }

@@ -26769,7 +26769,9 @@ function recordScreen(gameIndex,p,humanIndex,main,sub=""){
   }
   if(state.freePlay){
     const showSoloRecord=()=>{
-    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card">${imgTag(p,"ready-avatar")}<div class="record-label">${GAMES[gameIndex].title} / SOLO RECORD</div><div class="big-record">${main}</div><div class="record-score100-v204">${score100}<small>/100 pt</small></div>${sub?`<p class="lead">${sub}</p>`:""}<button id="soloReplay" class="primary">同じゲームをもう一度</button><div style="height:8px"></div><button id="soloOther" class="secondary">他のゲームを選ぶ</button><div style="height:8px"></div>${window.MobChampionStudio?'<button id="soloWallpaper" class="console-wallpaper-key" type="button">プレイ記念の壁紙を作る</button><div style="height:8px"></div>':''}<button id="soloHome" class="secondary">メインメニューへ</button></div></div>`;
+    const show=window.MobPresentation,headline=score100===100?'パーフェクト！':'プレイ記録';
+    screen.innerHTML=`<div class="ready-wrap"><div class="ready-card mob-showtime mob-showtime--score">${show?.decoration?.({spark:score100===100})||''}<small class="mob-showtime__caption">${headline}</small><div class="mob-showtime__portraits">${imgTag(p,"ready-avatar")}</div><div class="record-label">${esc(GAMES[gameIndex].title)}</div><div class="big-record">${main}</div>${show?.numeral?.(score100,'/100 pt')||`<div class="record-score100-v204">${score100}<small>/100 pt</small></div>`}${sub?`<p class="lead">${sub}</p>`:""}<div class="mob-showtime__actions"><button id="soloReplay" class="primary mob-showtime__key">↻ 同じゲームをもう一度</button><button id="soloOther" class="secondary mob-showtime__key mob-showtime__key--quiet">他のゲーム</button>${window.MobChampionStudio?'<button id="soloWallpaper" class="mob-showtime__key" type="button">記念壁紙を作る</button>':''}<button id="soloHome" class="secondary mob-showtime__key mob-showtime__key--quiet">メインメニューへ</button></div></div></div>`;
+    gameTop();
     document.getElementById("soloReplay").addEventListener("click",()=>startFreeGame(gameIndex));
     document.getElementById("soloOther").addEventListener("click",chooseAnotherPartyGame);
     document.getElementById("soloHome").addEventListener("click",renderHome);
@@ -26777,7 +26779,9 @@ function recordScreen(gameIndex,p,humanIndex,main,sub=""){
       screen,esc,members:[p],teamName:p.name,competition:GAMES[gameIndex].title,
       edition:'record',recordNote:score100+' / 100 pt',done:()=>{showSoloRecord();gameTop();}
     }));
-    };showSoloRecord();
+    };
+    if(window.MobPresentation?.reveal)window.MobPresentation.reveal({screen,title:"今回の得点は…",subtitle:GAMES[gameIndex].title,tone:"score",done:showSoloRecord});
+    else showSoloRecord();
     return;
   }
   if(leagueRoundDone&&state.leagueHideScores){screen.innerHTML='<div class="ready-wrap"><div class="ready-card human-banner">'+imgTag(p,'ready-avatar')+'<h2>記録を封印しました</h2><div class="big-record">？？？</div><p>勝者発表で両者のポイントを公開します。</p><button id="nextHuman" class="primary">次へ</button></div></div>';document.getElementById('nextHuman').addEventListener('click',()=>humanReady(gameIndex,humanIndex+1),{once:true});return;}
@@ -28118,7 +28122,7 @@ function renderGameResult(gameIndex,ranked){
 
   screen.innerHTML=`
     ${partyCommentary(gameIndex,ranked)}
-    <div class="game-head">
+    <div class="game-head mob-showtime-heading">
       <div><span class="kicker">ROUND ${state.roundIndex+1} COMPLETE</span><h2>${g.title} RESULT</h2></div>
       <div class="game-badge">${state.roundIndex+1}/${state.playlist.length}</div>
     </div>
@@ -28148,7 +28152,7 @@ function renderGameResult(gameIndex,ranked){
         return `<div class="team-box ${x.key.toLowerCase()}"><span>${rank}位 ${mode().teamNames[x.key]}</span><b>${x.points}pt</b></div>`;
       }).join('')}</div></section>`:""}
 
-    <button id="resultNext" class="primary">${hasNext?`NEXT / ${GAMES[state.playlist[state.roundIndex+1]].title}`:"FINAL RESULT"}</button>
+    <button id="resultNext" class="primary mob-showtime__key">${hasNext?`NEXT / ${GAMES[state.playlist[state.roundIndex+1]].title}`:"FINAL RESULT"}</button>
   `;
 
   gameTop();
@@ -28184,8 +28188,9 @@ function renderFinal(){
   }
 
   screen.innerHTML=`
-    <div class="champion">
-      <small>FINAL RESULT</small>
+    <div class="champion mob-showtime mob-showtime--award">
+      ${window.MobPresentation?.decoration?.({spark:!!tt})||''}
+      <small class="mob-showtime__caption">大会最終結果</small>
       <strong>${esc(winner)}</strong>
       ${tt
         ? `<span>${teamSummary}</span>`
@@ -28219,9 +28224,9 @@ function renderFinal(){
     </section>
 
     ${state.playlist.length===1&&!state.partyCup?'<button id="singleOther" class="secondary">他のゲームを選ぶ</button><div style="height:8px"></div>':''}
-    <button id="replay" class="primary">同じ内容でもう一度</button>
+    <button id="replay" class="primary mob-showtime__key">同じ内容でもう一度</button>
     <div style="height:8px"></div>
-    <button id="modeChange" class="secondary">モードセレクトへ</button>
+    <button id="modeChange" class="secondary mob-showtime__key mob-showtime__key--quiet">モードセレクトへ</button>
   `;
 
   gameTop();
