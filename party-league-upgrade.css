@@ -114,3 +114,37 @@
   .tag-mode-format .tag-format-symbol{height:32px}
 }
 @media(prefers-reduced-motion:reduce){.tag-mode-format{transition:none}}
+
+/* Opening is a scrollable roster, not a centered broadcast card. Let each row
+   keep its real contents' height; only the outer region spends viewport space. */
+#screen .tag-league.league-opening .league-show-body{
+  justify-content:flex-start;min-height:0;max-height:none;overflow:auto;
+  overscroll-behavior:contain;padding:0 3px 7px;scrollbar-gutter:stable;
+}
+#screen .league-opening .league-show-body:focus-visible{outline:2px solid #ffe69c;outline-offset:-2px;border-radius:6px}
+#screen .league-opening .league-team-grid{
+  flex:none;min-block-size:max-content;max-height:none;align-content:start;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:8px;
+}
+#screen .league-opening .league-roster-caption{
+  flex:none;display:flex;gap:.45em;align-items:baseline;flex-wrap:wrap;
+  margin:6px 0 0;padding:5px 8px;border-radius:5px;background:#13273e;color:#fff4d1;
+  font-size:12px;font-weight:750;line-height:1.4;
+}
+#screen .league-opening .league-roster-caption span{margin-inline-start:auto;color:#c4d9ed;font-size:10px}
+#screen .league-opening .league-team-card{
+  min-width:0;padding:7px 7px 9px;overflow:hidden;animation:none;
+  background:#18334c;color:#fff5dd;
+}
+#screen .league-opening .league-roster-portraits{display:flex;align-items:center;justify-content:center;gap:4px;min-block-size:52px}
+#screen .league-opening .league-roster-portraits img{width:min(45%,72px);height:52px;display:block;object-fit:contain}
+#screen .league-opening .league-team-card>b{margin-block:3px;color:#fff0ae;line-height:1.25}
+#screen .league-opening .league-team-card small{display:grid;gap:2px;margin:0;color:#fff5dd;font-size:11px;line-height:1.32;text-align:left}
+#screen .league-opening .league-roster-member{display:grid;grid-template-columns:1.65rem minmax(0,1fr);align-items:baseline;gap:4px}
+#screen .league-opening .league-roster-member i{color:#b5e4fa;font-size:9px;font-style:normal;font-weight:750}
+#screen .league-opening .league-roster-member span{overflow-wrap:anywhere}
+@media(min-width:700px){
+  #screen .league-opening .league-team-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #screen .league-opening .league-roster-portraits{min-block-size:64px}
+  #screen .league-opening .league-roster-portraits img{height:64px}
+}
