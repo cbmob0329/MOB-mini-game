@@ -18,7 +18,7 @@ test('seeded mitts move, use distinct positions and lifetimes, and make every re
   a.equal(new Set(targets.map(t=>t.id)).size,30);a.ok(targets.every((t,i)=>t.until<=E.TRAIN_MS&&(i===0||t.from>targets[i-1].from)));
   let achievable=new Set([0]);
   for(const t of targets){
-   a.notDeepEqual(E.positions(t,t.from),E.positions(t,t.until));a.ok(t.value>=7?t.life===510:t.value>=5?t.life===650:t.life===800);
+   a.notDeepEqual(E.positions(t,t.from),E.positions(t,t.until));a.ok(t.value>=7?t.life===360:t.value>=5?t.life===500:t.life===650);
    for(const n of [...achievable])achievable.add(Math.min(100,n+t.value));
   }
   for(const n of [0,20,21,49,50,69,70,89,90,100])a.ok(achievable.has(n));
@@ -29,12 +29,12 @@ test('seeded mitts move, use distinct positions and lifetimes, and make every re
 });
 test('mitt time remains tappable in the added window without extending the 8s round or stacking live sectors',()=>{
  a.equal(E.TRAIN_MS,8000);a.equal(E.LEAD_MS,3000);
- for(let seed=1;seed<=2048;seed++){
+ for(let seed=1;seed<=4096;seed++){
   const targets=E.plan(seed);
   for(const [i,t] of targets.entries()){
    const old=t.value>=7?210:t.value>=5?350:500;
-   a.equal(t.life,old+300);
-   a.equal(t.until,t.from+old+300);a.ok(t.until<=8000);
+   a.equal(t.life,old+150);
+   a.equal(t.until,t.from+old+150);a.ok(t.until<=8000);
    if(i>0)a.ok(t.from-targets[i-1].from>=150);
    a.equal(E.isHittable(t,t.from-1),false);
    a.equal(E.isHittable(t,t.from),true);

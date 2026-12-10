@@ -1,7 +1,7 @@
 /* Shared by the collection score bridge, standalone game and tests. */
 ((root)=>{
   'use strict';
-  const TRAIN_MS=8000, LEAD_MS=3000, MITT_EXTENSION_MS=300, TELEGRAPH_MS=125, MIN_END_SPACING_MS=150;
+  const TRAIN_MS=8000, LEAD_MS=3000, MITT_EXTENSION_MS=150, TELEGRAPH_MS=125, MIN_END_SPACING_MS=150;
   const VALUES=Object.freeze([2,4,6,3,5,8,2,7,4,3,9,5,2,6,4,8,3,5,10,4,3,7,2,6,5,8,4,3,9,6]);
   const integer=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));

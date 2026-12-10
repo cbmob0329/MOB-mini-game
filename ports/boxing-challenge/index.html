@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#151d30">
 <title>モブデンデン、ボクシングに挑戦</title>
-<link rel="stylesheet" href="./style.css?v=boxing-2">
-<script src="./rules.js?v=mitt-plus300" defer></script>
-<script src="./game.js?v=mitt-plus300" defer></script>
+<link rel="stylesheet" href="./style.css?v=mitt-momentum">
+<script src="./rules.js?v=mitt-momentum" defer></script>
+<script src="./game.js?v=mitt-momentum" defer></script>
 </head>
 <body>
 <main class="boxing" data-phase="boot">
@@ -29,6 +29,16 @@
       <p id="desc"></p>
     </div>
     <div id="countdown" class="countdown" hidden><b>ミットをタップ！</b><strong id="count" aria-hidden="true">3</strong></div>
+    <div id="training-cut" class="training-cut" hidden>
+      <svg class="training-flare" viewBox="0 0 380 360" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#fa806b" d="M0 192L154 130 0 217ZM0 246l139-82L0 271ZM380 90L229 147 380 61ZM380 174L231 183l149-33Z"/>
+        <path fill="#ffd47e" d="M0 77l153 52L0 98ZM0 148l131 9L0 161ZM380 32l-150 89L380 6ZM380 245l-138-36 138 13ZM380 311l-148-72 148 48Z"/>
+        <path fill="#fff2be" d="m71 97 6 20 20 6-20 6-6 20-6-20-20-6 20-6zm233 73 4 15 15 4-15 4-4 15-4-15-15-4 15-4zm18-81 4 10 10 4-10 3-4 11-3-11-11-3 11-4z"/>
+        <path fill="none" stroke="#ffe6a5" stroke-width="3" stroke-linecap="round" d="M117 189q-34-17-40-47m29 64q-31-9-45-27m209-49q24-17 31-36m-23 46q25-10 40-34"/>
+      </svg>
+      <div class="training-actor" aria-hidden="true"></div>
+      <div class="training-shout"><span>強くなった</span><span>でやんすー！</span></div>
+    </div>
     <div id="fightcue" class="fightcue" hidden aria-hidden="true"></div>
     <section class="result" id="result" hidden aria-label="得点発表">
       <div id="stamp" class="stamp">OFFICIAL SCORE</div>

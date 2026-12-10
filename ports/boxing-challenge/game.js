@@ -2,6 +2,7 @@
  'use strict';
  const E=window.MobMiniBoxing,$=id=>document.getElementById(id),view=document.querySelector('.boxing'),stage=document.querySelector('.stage'),ctx=$('ring').getContext('2d');
  const params=new URLSearchParams(location.search),embedded=window.parent!==window&&params.get('mode')==='collection';
+ const TRAINING_CUT_MS=1250;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const colors=['#ffe4a1','#f886a0','#8beef2','#fbac64'];
  const reels=[...$('reels').querySelectorAll('b')].map(cell=>{
@@ -47,6 +48,7 @@
  function set(mark,now=performance.now()){
    phase=mark;begin=now;view.dataset.phase=mark;$('ring').classList.remove('cut');
    $('footer-caption').setAttribute('aria-live',mark==='train'?'off':'polite');
+   $('training-cut').hidden=mark!=='training-cut';
    $('slate').hidden=mark!=='ready';$('countdown').hidden=mark!=='count';
    $('names').hidden=!['fight','end'].includes(mark);$('result').hidden=!['slot','result'].includes(mark);$('next').hidden=!['ready','result','error'].includes(mark);
    readyActor?.toggleAttribute('hidden',mark!=='ready'&&mark!=='count');
@@ -181,8 +183,13 @@
    }
    ctx.restore();
  }
+ function trainingComplete(now){
+   clearTargets();points=E.verify(seed,hitIds);
+   set('training-cut',now);say('強くなったでやんすー！ まもなく試合開始');
+   tone([[523,0,.14,.16],[659,.09,.15,.18],[784,.17,.2,.20],[1046,.26,.25,.21]]);
+ }
  function beginMatch(now){
-   clearTargets();points=E.verify(seed,hitIds);decision=E.decision(points);attack=E.exchanges(decision);lastAttack=-1;displayed=null;set('fight',now);
+   decision=E.decision(points);attack=E.exchanges(decision);lastAttack=-1;displayed=null;set('fight',now);
    say('いざ勝負！ ミットの得点は試合後に発表');cue('ファイッ！');flashClass($('strip'),'wipe');bell();burst(50,29,12);ringFrame(0);
  }
  function match(t,now){
@@ -238,7 +245,8 @@
      if(phase==='count'){
        if(t>=E.LEAD_MS){set('train',now);say('ミットをタップ！');tone([[760,0,.2,.24]]);}
        else {const n=3-Math.floor(t/1000);if(n!==count){count=n;$('count').textContent=n;flashClass($('count'),'pop');tone([[420+80*(3-n),0,.15,.19]]);}}
-     }else if(phase==='train'){if(t>=E.TRAIN_MS)beginMatch(now);else training(t);}
+     }else if(phase==='train'){if(t>=E.TRAIN_MS)trainingComplete(now);else training(t);}
+     else if(phase==='training-cut'){if(t>=TRAINING_CUT_MS)beginMatch(now);}
      else if(phase==='fight')match(t,now);
      else if(phase==='end'){ringFrame(ringEnd);if(t>=640)startSlot(now);}
      else if(phase==='slot')roll(t,now);
