@@ -70,3 +70,46 @@ test('production tracks at start only; preview does not call the start handler',
  const html=fs.readFileSync('index.html','utf8');assert.ok(html.indexOf('party-tournament-catalog.js')>html.indexOf('src="game.js'));
 });
 module.exports={games,pool};
+
+test('all ten regular Tag qualifying rounds retain their original formats and special score rules',()=>{
+ const s=league();
+ for(const [i,key,picks,roulette,mul,rep,bonus] of [
+   [0,null,0,5,1,false,false],[1,'pairedChoice',2,5,1,false,false],
+   [2,'minorityMob',0,0,1,false,false],[3,null,0,5,2,false,false],
+   [4,null,0,5,2,true,false],[5,'individualChoice',3,0,1,false,false],
+   [6,null,0,4,2,false,false],[7,'individualChoice',2,5,1,false,false],
+   [8,'deathGameChallenge',0,0,1,false,true],[9,'tripleChoice',3,9,2,false,false],
+ ]){
+   s.round=i;const d=L.next(s,()=>.99);
+   if(key)assert.equal(d.key,key,'GAME '+(i+1));else assert.ok(pool.includes(d.key));
+   assert.deepEqual([d.choices?.length||0,d.roulette?.length||0,d.multiplier,d.representative,d.winnerBonus],[picks,roulette,mul,rep,bonus],'GAME '+(i+1));
+ }
+});
+test('production choice screens restore GAME 6 and 8; only actual play spends a choice',()=>{
+ for(const [round,count] of [[6,3],[8,2]]){
+  const s=league();s.round=round-1;const known=pool[0];s.playedGames={qualifier:[known]};
+  const players=s.teams.flatMap((t,i)=>t.members.map(id=>({id,cpu:i!==0,name:id,img:'mock.png'})));
+  let save=JSON.stringify({version:2,league:s,players}),live=null,html='';
+  const els=new Map(),css={add(){},toggle(){}},screen={get innerHTML(){return html;},set innerHTML(v){html=v;els.clear();},getBoundingClientRect(){return {top:0};},querySelector(id){if(!els.has(id))els.set(id,{classList:css,insertAdjacentHTML(){},style:{setProperty(){}}});return els.get(id);},querySelectorAll(){return [];}};
+  const window={MobPartyCore:require('../party-core'),MobPartyLeague:L,MobRandomGames:G,localStorage:{getItem:()=>save,setItem:(_,v)=>{save=v;}}};
+  vm.runInNewContext(fs.readFileSync('party-league-ui.js','utf8'),{window,Math});
+  const app=window.MobPartyLeagueUI.create({screen,esc:String,clear(){},top(){},beep(){},home(){},configure(){},title:String,pool:()=>pool,tournamentPool:()=>pool,
+   run(key,rows,desc){live={key,desc};}});
+  const click=id=>screen.querySelector('#'+id).onclick();
+  app.setup();click('leagueResume');
+  let d=JSON.parse(save).league.pendingRound;assert.equal(d.choices.length,count);assert.ok(!d.choices.includes(known));
+  if(round===8){
+   assert.equal((html.match(/data-roulette-option/g)||[]).length,5);
+   click('leagueNext');click('leagueNext');assert.match(html,/ルーレット2種・分担チャレンジ/);
+  }
+  click('leagueNext');assert.equal((html.match(/id="leagueChoice/g)||[]).length,count);
+  click('leagueChoice0');assert.match(html,/相棒が選択済み/);click('leagueChoice1');
+  assert.deepEqual(JSON.parse(save).league.playedGames.qualifier,[known]);
+  click('leagueNext');click('leagueNext');assert.equal(live.key,d.choices[0]);
+  assert.deepEqual(JSON.parse(save).league.playedGames.qualifier,[known]);
+  live.desc.onGameStart();live.desc.onGameStart();
+  const progressed=JSON.parse(save).league;assert.deepEqual(progressed.playedGames.qualifier,[known,live.key]);
+  assert.ok(!progressed.playedGames.qualifier.includes(d.choices[1]));
+  progressed.phase='final';progressed.round=0;assert.deepEqual(progressed.playedGames.main,undefined);assert.ok(L.next(progressed).roulette.length);
+ }
+});

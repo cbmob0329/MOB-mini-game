@@ -51,17 +51,23 @@
     const tag=s.mode==='tag'&&s.schedule.profile==='tag',qualifierRound=s.phase==='qualifier'||s.scoring==='rank'&&s.phase==='final'&&s.round<10;
     const forcedBomb=s.phase==='final'&&(s.bombQueue||0)>0;
     const scheduled=forcedBomb?'focusBombMob':s.scoring==='match-point'?'randomChoice':tag&&qualifierRound&&s.round===9?'tripleChoice':s.scoring==='rank'&&s.phase==='final'?(s.round<10?s.schedule.qualifier[s.round]:s.round<13?s.schedule.repechage[s.round-10]:s.schedule.final[s.round-13]):s.schedule[s.phase]?.[s.round];
-    const descriptor={catalogRound:true,key:scheduled,choices:null,forcedBomb,sequence:s.history.length,stageLabel:s.scoring==='match-point'?(s.phase==='championship'?'優勝決定戦':'マッチポイント'):s.scoring==='rank'?(s.round<10?'予選種目':s.round<13?'敗者復活種目':'決勝種目'):null,representative:!forcedBomb&&tag&&qualifierRound&&s.round===4,roulette:null,
+    const descriptor={catalogRound:2,key:scheduled,choices:null,forcedBomb,sequence:s.history.length,stageLabel:s.scoring==='match-point'?(s.phase==='championship'?'優勝決定戦':'マッチポイント'):s.scoring==='rank'?(s.round<10?'予選種目':s.round<13?'敗者復活種目':'決勝種目'):null,representative:!forcedBomb&&tag&&qualifierRound&&s.round===4,roulette:null,
       multiplier:!forcedBomb&&qualifierRound&&(s.scoring==='rank'?s.round===9:[3,4,6,9].includes(s.round))?2:1,
       winnerBonus:s.scoring!=='rank'&&s.scoring!=='match-point'&&!forcedBomb&&qualifierRound&&s.round===8,
       phase:s.phase,division:s.division,round:s.round+1,active:[...s.active]};
     if(forcedBomb||['minorityMob','focusBombMob','deathGameChallenge'].includes(scheduled))return descriptor;
-    const picks=scheduled==='tripleChoice'?3:scheduled==='pairedChoice'?2:1;
+    // Preserve the competition format; only change which regular games are eligible.
+    const individual=scheduled==='individualChoice';
+    const partners=individual&&tag&&qualifierRound&&s.round===7;
+    const joint=scheduled==='teamChoice';
+    const picks=scheduled==='tripleChoice'?3:scheduled==='pairedChoice'||partners?2:individual?3:1;
+    const candidates=scheduled==='tripleChoice'?9:joint?4:individual&&!partners?3:5;
     const bucket=playBucket(s,descriptor);
     s.draws=s.draws||{};
-    const draw=s.draws[slot]||(s.draws[slot]=draws.tournamentDraw(s.schedule.tournamentPool,s.playedGames[bucket],picks,random,picks===3?9:5));
+    const drawSlot=individual||joint?'format2:'+slot:slot;
+    const draw=s.draws[drawSlot]||(s.draws[drawSlot]=draws.tournamentDraw(s.schedule.tournamentPool,s.playedGames[bucket],picks,random,candidates));
     if(!draw.selected.length){descriptor.key='focusBombMob';return descriptor;}
-    descriptor.roulette=[...draw.choices];
+    if(!individual||partners||draw.selected.length<picks)descriptor.roulette=[...draw.choices];
     if(picks>1&&draw.selected.length===picks)descriptor.choices=[...draw.selected];
     else descriptor.key=draw.selected[0];
     return descriptor;
