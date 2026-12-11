@@ -60,6 +60,7 @@ test('rank-only finals do not include a preliminary bucket; a tiny remainder nev
 test('production tracks at start only; preview does not call the start handler',()=>{
  const launched=[],context={window:{MobRandomGames:G,MobPartyCore:{genre}},GAMES:games,state:{},leagueRoundDone:null,pById:id=>({cpu:id==='cpu'}),leagueHost:{run(key,teams,d,done){context.leagueRoundDone=done;}},beginGameRun:index=>index};
  vm.runInNewContext(fs.readFileSync('party-tournament-catalog.js','utf8'),context);
+ context.beginGameRun=context.window.MobTournamentHost.install(context.leagueHost,{GAMES:games,getState:()=>context.state,getRoundDone:()=>context.leagueRoundDone,pById:context.pById,beginGameRun:context.beginGameRun});
  const index=games.findIndex(g=>g.key==='dendenMiniBoxing'),cb=()=>launched.push('launch');
  context.leagueHost.run('dendenMiniBoxing',[{members:['human']}],{onGameStart:cb},()=>{});
  assert.deepEqual(launched,[]); // selected and routed to the intro, but not begun
@@ -67,7 +68,7 @@ test('production tracks at start only; preview does not call the start handler',
  context.beginGameRun(index);context.beginGameRun(index);assert.deepEqual(launched,['launch']);
  context.leagueHost.run('dendenMiniBoxing',[{members:['cpu']}],{onGameStart:cb},()=>{});
  assert.equal(launched.length,2);
- const html=fs.readFileSync('index.html','utf8');assert.ok(html.indexOf('party-tournament-catalog.js')>html.indexOf('src="game.js'));
+ const html=fs.readFileSync('index.html','utf8');assert.ok(html.indexOf('party-tournament-catalog.js')<html.indexOf('src="game.js'));
 });
 module.exports={games,pool};
 

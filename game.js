@@ -39261,6 +39261,9 @@ const leagueHost={
     else showGameIntro(index);
   }
 };
+if(window.MobTournamentHost) beginGameRun=window.MobTournamentHost.install(leagueHost,{
+  GAMES,getState:()=>state,getRoundDone:()=>leagueRoundDone,pById,beginGameRun
+});
 const gameKingArena=window.MobGameKingArena?.create(leagueHost);
 const tagLeague=window.MobPartyLeagueUI?.create(leagueHost);
 const variantLeagues=window.MobLeagueVariants?.create(leagueHost);

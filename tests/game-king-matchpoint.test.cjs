@@ -84,7 +84,7 @@ test('UI: setup → 20-player opening → roulette → full game scoreboard → 
  assert.equal((h.html.match(/data-arena-candidate=/g)||[]).length,5);
  h.click('arenaSpin');h.click('arenaSpin');assert.equal(h.runs.length,20);assert.equal(new Set(h.runs.map(x=>x.key)).size,1);
  assert.equal((h.html.match(/arena-scorecard/g)||[]).length,20);
- assert.match(h.html,/順位点 10 ＋ ボーナス 10 = 加算 20pt/);
+ assert.match(h.html,/獲得 20pt/);assert.doesNotMatch(h.html,/arena-player-breakdown|点数ボーナス/);
  h.click('arenaTotalTab');assert.match(h.html,/現在の総合順位/);
  const s=JSON.parse(h.store.get(SAVE));assert.equal(s.totals.A0,20);assert.equal(s.totals.A1,14);
  h.arena.setup();h.click('arenaResume');assert.match(h.html,/今回の順位/);assert.deepEqual(JSON.parse(h.store.get(SAVE)).totals,s.totals);
@@ -110,4 +110,17 @@ test('actual bomb event is a single final for tied entrants, does not show TOP10
  assert.equal(Object.keys(raw).length,20);assert.equal(new Set(Object.values(raw)).size,20);
  assert.match(pages[0],/点灯して1位で並んだ20人だけ/);assert.ok(!pages.some(x=>/TOP10|bomb-top-ten/.test(x)));
  assert.match(pages.at(-1),/累計ポイントは変わりません/);assert.match(actions.at(-1),/優勝セレモニーへ/);
+});
+
+test('player receipt separates raw score, rank, bonus and earned points; CPU and overall do not show receipts',()=>{
+ const h=flow(),s=fresh();const raw=Array(20).fill(20);raw[0]=96;raw[1]=100;play(s,raw);
+ h.store.set(SAVE,JSON.stringify(s));h.arena.setup();h.click('arenaResume');
+ assert.equal((h.html.match(/class="arena-player-breakdown"/g)||[]).length,1);
+ assert.match(h.html,/Entrant 1の獲得ポイント内訳/);
+ assert.match(h.html,/<dt>ゲーム得点<\/dt><dd>96<small>点/);
+ assert.match(h.html,/<dt>2位の順位ポイント<\/dt><dd>\+7<small>pt/);
+ assert.match(h.html,/<dt>点数ボーナス<\/dt><dd>\+7<small>pt/);
+ assert.match(h.html,/<dt>今回の獲得ポイント<\/dt><dd>14<small>pt/);
+ assert.doesNotMatch(h.html,/Entrant 2の獲得ポイント内訳/);
+ h.click('arenaTotalTab');assert.doesNotMatch(h.html,/class="arena-player-breakdown"/);
 });

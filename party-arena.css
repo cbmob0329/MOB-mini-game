@@ -109,3 +109,19 @@
  .arena-game-king-v2 .arena-scorecard{padding:7px}
 }
 @media(max-width:350px){.arena-game-king-v2 .arena-scorecard>div img{width:30px;height:37px}.arena-game-king-v2 .arena-scorecard{gap:4px}}
+
+/* Only active human entrants get a receipt; the complete CPU scoreboard stays scrollable below. */
+.arena-player-breakdown{
+ flex:none;min-width:0;background:#fff4dc;color:#332b29;border:1.5px solid #ba924d;
+ border-inline-start:5px solid #95613c;border-radius:10px;padding:7px 9px;box-shadow:0 2px #48352b;
+}
+.arena-player-breakdown header{position:static;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;color:#442c26;background:transparent;padding:0}
+.arena-player-breakdown header span{font-size:10px;line-height:1.15;color:#604331;font-weight:900}
+.arena-player-breakdown h2{font-size:clamp(13px,4.5vw,18px);line-height:1.18;margin:0;color:#382d2b;text-wrap:balance}
+.arena-player-breakdown dl,.arena-player-breakdown dd{margin:0}
+.arena-player-breakdown dl{display:grid;gap:2px;margin-top:4px}
+.arena-player-breakdown dl>div{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e6cd97;padding:1px 2px;font-size:12px;font-weight:760}
+.arena-player-breakdown dd{flex:none;font-size:15px;font-weight:900;color:#422d26;line-height:1.15}
+.arena-player-breakdown dd small{padding-left:2px;font-size:10px;color:inherit}
+.arena-player-breakdown .arena-earned{background:#584133;color:#fff4dc;border-radius:4px;padding:3px 5px;border-bottom:0}
+.arena-player-breakdown .arena-earned dd{color:#fff4dc}
