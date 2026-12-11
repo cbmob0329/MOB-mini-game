@@ -7,7 +7,7 @@
     function saved(){try{const value=JSON.parse(window.localStorage.getItem(SAVE_KEY));return value?.version===2&&[20,30,40].includes(value.league?.teams?.length)&&value.players?.length===value.league.teams.length*2?value:null;}catch{return null}}
     function save(){if(!league)return;try{window.localStorage.setItem(SAVE_KEY,JSON.stringify({version:2,league,players}));}catch{}}
     function later(fn,ms){const own=ticket;if(typeof setTimeout==='undefined'){fn();return;}const id=setTimeout(()=>{jobs.delete(id);if(own===ticket&&league)fn();},ms);jobs.add(id);}
-    function resume(){const data=saved();if(!data)return;ticket++;league=data.league;teamCount=league.teams.length;players=data.players;scoring=league.scoring;if(league.pendingRound&&[league.pendingRound.key,...(league.pendingRound.choices||[])].some(k=>window.MobRandomGames.RETIRED.includes(k)))league.pendingRound=null;api.configure(players,league.teams);if(league.pendingResult)results(league.pendingResult);else play(league.pendingRound||null);}
+    function resume(){const data=saved();if(!data)return;ticket++;league=data.league;teamCount=league.teams.length;players=data.players;scoring=league.scoring;if(api.tournamentPool){league.schedule.tournamentPool=api.tournamentPool();if(league.pendingRound&&!league.pendingRound.startedGames?.length&&!league.pendingRound.progress&&!league.pendingRound.catalogRound)league.pendingRound=null;}if(league.pendingRound&&[league.pendingRound.key,...(league.pendingRound.choices||[])].some(k=>window.MobRandomGames.RETIRED.includes(k)))league.pendingRound=null;api.configure(players,league.teams);if(league.pendingResult)results(league.pendingResult);else play(league.pendingRound||null);}
     function finishLeague(){try{window.localStorage.removeItem(SAVE_KEY);}catch{}stop();api.home();}
     const labels={qualifier:'予選',repechage:'敗者復活3ゲームマッチ',final:'決勝',cutoff:'通過決定・延長戦',championship:'優勝決定戦'};
     const gameTitle=key=>key==='minorityMob'?'モブロボドクターは気まぐれ':key==='focusBombMob'?'モブくん集中大爆弾！':key==='tripleChoice'?'ルーレット3種・担当チャレンジ':key==='pairedChoice'?'ルーレット2種・分担チャレンジ':key==='individualChoice'?'3種目から選ぶ個人チャレンジ':key==='teamChoice'?'4種目から選ぶタッグチャレンジ':api.title(key);
@@ -83,7 +83,7 @@
       selections.forEach((s,i)=>{const c=core.roster.find(c=>c.id===s.character),p={id:'p'+(i+1),no:i+1,name:c.name,img:c.img,cpu:false,characterRank:c.rank};players.push(p);teams[s.team].members.push(p.id);});
       const pairs=core.leagueCpuPairs(teams.map(t=>t.members.map(id=>core.roster.find(c=>c.img===players.find(p=>p.id===id).img))),Math.random,scoring==='match-point'?'INFERNO':level);let n=0;
       for(const [i,t] of teams.entries())while(t.members.length<2){const c=pairs[i][t.members.length],p={id:'leagueCpu'+n,no:n+1,name:c.name,img:c.img,cpu:true,characterRank:c.rank};players.push(p);t.members.push(p.id);n++;}
-      api.configure(players,teams);league=rules.create(teams,rules.program(api.pool()),{scoring});save();
+      api.configure(players,teams);league=rules.create(teams,rules.program(api.pool(),Math.random,'tag',api.tournamentPool?.()),{scoring});save();
       if(fast()){play();return;}
       if(isMatchPoint()){announce(teamCount+'チーム・順位制 開幕！','予選なし。全チーム0ptからスタートです！<br>毎回、5候補から種目をルーレットで抽選。<br>50ptで点灯。その次のゲーム以降に1位を取れば優勝です！',teams.map(t=>t.id),play,'opening');return;}
       announce(`${teamCount}組のタッグ、開幕！`,`${teamCount}チーム・${teamCount*2}名の大勝負です！<br>予選の上位${league.directSlots}チームが決勝へ直行です！<br>残る${teamCount-league.directSlots}チームから${league.revivalSlots}チームが敗者復活です！`,teams.map(t=>t.id),play,'opening');
@@ -103,6 +103,15 @@
     }
     function reveal(ids,title,text,done){let index=0;const step=()=>{if(index>=ids.length){done();return;}const id=ids[index++];announce(`${title}<small>進出発表 ${index} / ${ids.length}</small>`,`${text}<br><strong>QUALIFIED! ${team(id).name}</strong>${league.finalCarryover&&Object.hasOwn(league.finalCarryover,id)?`<br><b class="league-carryover">決勝スタート：${league.finalCarryover[id]}pt（予選順位ボーナス）</b>`:league.phase==='final'?'<br><b class="league-carryover">決勝スタート：0pt（敗者復活）</b>':''}`,[id],step,'qualified');};step();}
     function fast(){return !isMatchPoint()&&api.fastStage&&rules.canFastForward(league,players);}
+    function runGame(key,rows,descriptor,done){
+      const own=ticket;
+      api.run(key,rows,{...descriptor,onGameStart:()=>{
+        if(own!==ticket||!league||!rules.started(league,key,descriptor))return;
+        const pending=league.pendingRound;
+        if(pending)(pending.startedGames||(pending.startedGames=[])).push(key);
+        save();
+      }},done);
+    }
     function play(prepared=null){
       if(!league)return;if(fast()){const result=api.fastStage(league,players);results(result,result.event.type!=='champion');return;}let descriptor=prepared||league.pendingRound||rules.next(league);if(league.phase==='qualifier'&&league.round===9&&descriptor?.key==='amidakujiMob')descriptor=rules.next(league);if(!descriptor)return;league.pendingRound=descriptor;league.pendingResult=null;save();
       if(descriptor.forcedBomb&&!descriptor.bombAnnounced){descriptor.bombAnnounced=true;save();announce('点灯ラッシュ・集中大爆弾！',`点灯${league.lit.length}チームです！<br>5チームごとの特別勝負、集中爆弾です！<br>点灯済みタッグの選手が個人1位なら優勝です！`,[],()=>play(descriptor),'ignition');return;}
@@ -155,9 +164,9 @@
       const valid=()=>own===ticket&&!!league,assignments=progress.assignments,gameScores=progress.gameScores;progress.confirmed=progress.confirmed||[];
       function playNext(){
         if(!valid())return;while(progress.completed.includes(stage))stage++;
-        if(stage===3){const points=rules.triplePoints(rows,descriptor.choices,assignments,gameScores);results(rules.submit(league,points,{...descriptor,assignments,gameScores}));return;}
+        if(stage===3){const points=rules.triplePoints(rows,descriptor.choices,assignments,gameScores,league.schedule.tournamentPool||undefined);results(rules.submit(league,points,{...descriptor,assignments,gameScores}));return;}
         const i=stage,key=descriptor.choices[i],selected=rows.map(t=>({...t,members:[assignments[t.id][i]]}));
-        const run=()=>{if(!valid())return;api.run(key,selected,{...descriptor,subGame:String.fromCharCode(65+i),scoreMultiplier:i===2?3:2},scores=>{
+        const run=()=>{if(!valid())return;runGame(key,selected,{...descriptor,subGame:String.fromCharCode(65+i),scoreMultiplier:i===2?3:2},scores=>{
           if(!valid()||progress.completed.includes(i))return;
           for(const t of rows){const value=scores[assignments[t.id][i]];if(!Number.isFinite(value)||value<0||value>100)throw Error('Invalid triple game result');}
           for(const t of rows){gameScores[t.id]=gameScores[t.id]||[null,null,null];gameScores[t.id][i]=scores[assignments[t.id][i]];}
@@ -183,13 +192,13 @@
     function representativeRound(descriptor){
       const own=ticket,rows=descriptor.active.map(team),progress=descriptor.progress||(descriptor.progress={representatives:{}}),chosen=progress.representatives;let index=0;
       const valid=()=>own===ticket&&!!league;
-      function choose(){if(!valid())return;while(index<rows.length&&chosen[rows[index].id])index++;if(index===rows.length){announce('代表選手、出場！','各タッグ1名だけ挑戦。代表の得点がチーム点になります。'+(descriptor.multiplier===2?'今回は2倍・チーム最大200pt。':'チーム最大100pt。'),[],()=>{if(!valid())return;api.run(descriptor.key,rows.map(t=>({...t,members:[chosen[t.id]]})),descriptor,scores=>{if(!valid())return;const points={};rows.forEach(t=>t.members.forEach(id=>points[id]=id===chosen[t.id]?scores[id]:0));results(rules.submit(league,points,{...descriptor,representatives:{...chosen}}));});},'next-game');return;}
+      function choose(){if(!valid())return;while(index<rows.length&&chosen[rows[index].id])index++;if(index===rows.length){announce('代表選手、出場！','各タッグ1名だけ挑戦。代表の得点がチーム点になります。'+(descriptor.multiplier===2?'今回は2倍・チーム最大200pt。':'チーム最大100pt。'),[],()=>{if(!valid())return;runGame(descriptor.key,rows.map(t=>({...t,members:[chosen[t.id]]})),descriptor,scores=>{if(!valid())return;const points={};rows.forEach(t=>t.members.forEach(id=>points[id]=id===chosen[t.id]?scores[id]:0));results(rules.submit(league,points,{...descriptor,representatives:{...chosen}}));});},'next-game');return;}
         const t=rows[index],pick=id=>{chosen[t.id]=id;save();index++;choose();};if(t.members.every(id=>member(id).cpu)){pick(t.members[Math.floor(Math.random()*t.members.length)]);return;}
         draw('代表を1名選ぼう',cards([t.id])+`<p>${esc(gameTitle(descriptor.key))} · 相棒と相談して代表を決定。選ばれた1名だけが挑戦します。</p><div class="league-choice-games">${t.members.map((id,i)=>`<button id="leagueRep${i}" class="primary">${picture(member(id))}${esc(member(id).name)}${member(id).cpu?'（CPU）':''}</button>`).join('')}</div>`);const panel=screen.querySelector('.tag-league');panel.classList.add('league-selection','league-representative');panel.style.setProperty('--league-top',Math.max(0,screen.getBoundingClientRect().top)+'px');t.members.forEach((id,i)=>on('leagueRep'+i,()=>pick(id)));
       }choose();
     }
     function runRound(key,rows,descriptor,done){
-      if(!['minorityMob','focusBombMob'].includes(key)){api.run(key,rows,descriptor,done);return;}
+      if(!['minorityMob','focusBombMob'].includes(key)){runGame(key,rows,descriptor,done);return;}
       const own=ticket;
       window.MobLeagueEvents.run({key,mode:'tag',teamVote:key==='minorityMob',screen,esc,beep:api.beep,clear:api.clear,top:api.top,
         valid:()=>ticket===own&&!!league,
@@ -200,7 +209,7 @@
       const progress=descriptor.progress||(descriptor.progress={points:{},assignments:{},completed:[]});const own=ticket,points=progress.points,assignments=progress.assignments,rows=descriptor.active.map(team),tasks=descriptor.key==='teamChoice'?rows.map(t=>({team:t,members:t.members})):rows.flatMap(t=>t.members.map(p=>({team:t,members:[p]})));let choosing=0,playing=0;
       const valid=()=>ticket===own&&!!league;
       function runNext(){if(!valid())return;while(playing<tasks.length&&progress.completed.includes(tasks[playing].members.join('|')))playing++;if(playing===tasks.length){results(rules.submit(league,points,{...descriptor,selections:assignments}));return;}const task=tasks[playing++],key=assignments[task.members[0]];
-        const run=()=>api.run(key,[{...task.team,members:task.members}],descriptor,scores=>{if(!valid())return;task.members.forEach(p=>points[p]=scores[p]);progress.completed.push(task.members.join('|'));save();runNext();});
+        const run=()=>runGame(key,[{...task.team,members:task.members}],descriptor,scores=>{if(!valid())return;task.members.forEach(p=>points[p]=scores[p]);progress.completed.push(task.members.join('|'));save();runNext();});
         if(task.members.every(p=>member(p).cpu)){run();return;}
         announce(gameTitle(key),`${task.team.name} · ${task.members.map(p=>esc(member(p).name)).join(' ＆ ')}<br>選んだ種目で挑戦！ ${descriptor.multiplier===2?'今回の獲得ポイントは2倍！':'どの種目も100点満点。同じラウンドの成績として集計します。'}`,[task.team.id],run,'next-game');
       }

@@ -283,5 +283,23 @@ const ALLOWED=[
 ];
 function sample(items,n,random=Math.random){const a=[...new Set(items)];for(let i=a.length-1;i>0;i--){const j=Math.min(i,Math.floor(random()*(i+1)));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n)}
 function draw(count=1,random=Math.random,pool=ALLOWED.map(g=>g.key)){const eligible=ALLOWED.map(g=>g.key).filter(k=>pool.includes(k));if(eligible.length<5)throw Error('Five approved candidates required');const choices=sample(eligible,5,random);return {choices,selected:sample(choices,count,random)}}
-const api={RETIRED,ALLOWED,sample,draw};if(typeof module!=='undefined')module.exports=api;if(root)root.MobRandomGames=api;
+// Tournament rules get their playable catalog from game.js, not the older free-play allowlist.
+const SPECIAL=new Set(['minorityMob','focusBombMob','deathGameChallenge','popularGame','colorBridgeParty','treasureEscapeParty','treasureRuneParty','treasureDuoParty','billiardsBattleRoyale','linkedCartBlast','soloCartBlast','battleRoyaleMob','killLeaderMob','alienBattleMob']);
+function tournamentPool(catalog,genre=()=>null){
+ return [...new Set(catalog.filter(g=>!g.removed&&!g.leagueOnly&&!SPECIAL.has(g.key)&&
+  genre(g)!=='お絵かき'&&!['painter','mobSpeedRacer','monsterMaster','waveMaster','robotMarch','summonMaster'].includes(g.key)).map(g=>g.key))];
+}
+function tournamentDraw(pool,played=[],count=1,random=Math.random,candidates=5){
+ const remaining=[...new Set(pool)].filter(k=>!played.includes(k));
+ const choices=sample(remaining,Math.max(candidates,count),random);
+ return {choices,selected:sample(choices,count,random)};
+}
+function recordPlayed(s,bucket,key){
+ if(!key||SPECIAL.has(key))return false;
+ const p=s.playedGames||(s.playedGames={});
+ const games=p[bucket]||(p[bucket]=[]);
+ if(games.includes(key))return false;
+ games.push(key);return true;
+}
+const api={RETIRED,ALLOWED,sample,draw,SPECIAL,tournamentPool,tournamentDraw,recordPlayed};if(typeof module!=='undefined')module.exports=api;if(root)root.MobRandomGames=api;
 })(typeof window==='undefined'?null:window);

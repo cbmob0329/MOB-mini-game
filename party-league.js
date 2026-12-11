@@ -16,9 +16,9 @@
   const TAG_TEAM_CHOICES=['cardShop','mobPinball','mobDice','zeroOrHundredMob'];
   const TAG_TENTH_CHOICES=['ohajikiMob','brake','errand','mob50m','juiceArcadeMob','lockArcadeMob','dockingArcadeMob','waterSkip','cleaningMob'];
   const TAG_EIGHTH_CHOICES=['warpedWallMob','santaClausMob','monsterBoxMob','ropeSwingMob','mobIssen'];
-  function program(pool,random=Math.random,mode='tag'){
+  function program(pool,random=Math.random,mode='tag',tournamentPool=null){
     if(!pool.length)throw Error('League needs a game pool');
-    return {profile:mode==='tag'?'tag':mode,drawVersion:2,
+    return {profile:mode==='tag'?'tag':mode,drawVersion:2,...(tournamentPool?{tournamentPool:[...tournamentPool]}:{}),
       qualifier:mode==='tag'?['randomChoice','pairedChoice','minorityMob','randomChoice','randomChoice','individualChoice','teamChoice','individualChoice','deathGameChallenge','tripleChoice']:['reaction','randomChoice','minorityMob','randomChoice','randomChoice','individualChoice','teamChoice','dontHitMob','deathGameChallenge','amidakujiMob'],
       repechage:['randomChoice','randomChoice','bowling3DMob'],
       final:mode==='tag'?['randomChoice','randomChoice','randomChoice','randomChoice','focusBombMob','deathGameChallenge']:['monsterBoxMob','launch','bikeJump','waterSkip','focusBombMob','deathGameChallenge'],pool:pool.filter(k=>k!=='popularGame'&&!draws.RETIRED.includes(k))};
@@ -28,17 +28,51 @@
     if(teams.length!==count||new Set(teams.flatMap(t=>t.members)).size!==count*size||teams.some(t=>t.members.length!==size))throw Error(`${count} distinct teams of ${size} required`);
     const matchPoint=options.scoring==='match-point',ranked=options.scoring==='rank'||matchPoint;
     if(ranked&&mode!=='tag')throw Error('Rank mode requires tag teams');
-    if(matchPoint&&(teams.length!==20||draws.ALLOWED.filter(g=>schedule.pool.includes(g.key)).length<5))throw Error('Match point needs 20 teams and five playable candidate games');
+    if(matchPoint&&(teams.length!==20||(schedule.tournamentPool?.length??draws.ALLOWED.filter(g=>schedule.pool.includes(g.key)).length)<5))throw Error('Match point needs 20 teams and five playable candidate games');
     if(mode==='king'&&DIVISIONS.some((_,i)=>teams.filter(t=>t.division===i).length!==20))throw Error('Four leagues of twenty required');
     return {teams,schedule,mode,size,directSlots:mode==='tag'?TAG_SIZES[count].direct:8,revivalSlots:mode==='tag'?TAG_SIZES[count].revival:2,carryover:mode==='tag'?TAG_SIZES[count].carry:CARRYOVER,scoring:matchPoint?'match-point':ranked?'rank':'raw',bombMilestones:0,bombQueue:0,threshold:matchPoint?50:ranked?80:size*300,division:0,origins:{},qualifiers:[],phase:ranked?'final':'qualifier',round:0,active:teams.filter(t=>mode!=='king'||t.division===0).map(t=>t.id),scores:{},personal:{},lit:[],direct:[],history:[],champion:null,cut:null};
   }
   function ordered(s,ids=s.active,scores=s.scores){return ids.map(id=>({id,points:scores[id]||0})).sort((a,b)=>b.points-a.points);}
+  function playBucket(s,d=s){
+    if(s.scoring==='rank'&&d.phase==='final')return (d.round??0)<=13?'qualifier':'main';
+    return ['qualifier','repechage','cutoff'].includes(d.phase)?'qualifier':'main';
+  }
+  function started(s,key,descriptor){if(!s.schedule.tournamentPool)return false;inferPlayed(s);return draws.recordPlayed(s,playBucket(s,descriptor),key);}
+  function inferPlayed(s){
+    if(s.playedGames)return;
+    s.playedGames={};
+    for(const record of s.history){
+      const keys=record.key==='tripleChoice'?record.choices:record.selections?Object.values(record.selections):[record.key];
+      for(const key of keys||[])if(s.schedule.tournamentPool.includes(key))started(s,key,record);
+    }
+  }
+  function nextCatalog(s,random,slot){
+    inferPlayed(s);
+    const tag=s.mode==='tag'&&s.schedule.profile==='tag',qualifierRound=s.phase==='qualifier'||s.scoring==='rank'&&s.phase==='final'&&s.round<10;
+    const forcedBomb=s.phase==='final'&&(s.bombQueue||0)>0;
+    const scheduled=forcedBomb?'focusBombMob':s.scoring==='match-point'?'randomChoice':tag&&qualifierRound&&s.round===9?'tripleChoice':s.scoring==='rank'&&s.phase==='final'?(s.round<10?s.schedule.qualifier[s.round]:s.round<13?s.schedule.repechage[s.round-10]:s.schedule.final[s.round-13]):s.schedule[s.phase]?.[s.round];
+    const descriptor={catalogRound:true,key:scheduled,choices:null,forcedBomb,sequence:s.history.length,stageLabel:s.scoring==='match-point'?(s.phase==='championship'?'優勝決定戦':'マッチポイント'):s.scoring==='rank'?(s.round<10?'予選種目':s.round<13?'敗者復活種目':'決勝種目'):null,representative:!forcedBomb&&tag&&qualifierRound&&s.round===4,roulette:null,
+      multiplier:!forcedBomb&&qualifierRound&&(s.scoring==='rank'?s.round===9:[3,4,6,9].includes(s.round))?2:1,
+      winnerBonus:s.scoring!=='rank'&&s.scoring!=='match-point'&&!forcedBomb&&qualifierRound&&s.round===8,
+      phase:s.phase,division:s.division,round:s.round+1,active:[...s.active]};
+    if(forcedBomb||['minorityMob','focusBombMob','deathGameChallenge'].includes(scheduled))return descriptor;
+    const picks=scheduled==='tripleChoice'?3:scheduled==='pairedChoice'?2:1;
+    const bucket=playBucket(s,descriptor);
+    s.draws=s.draws||{};
+    const draw=s.draws[slot]||(s.draws[slot]=draws.tournamentDraw(s.schedule.tournamentPool,s.playedGames[bucket],picks,random,picks===3?9:5));
+    if(!draw.selected.length){descriptor.key='focusBombMob';return descriptor;}
+    descriptor.roulette=[...draw.choices];
+    if(picks>1&&draw.selected.length===picks)descriptor.choices=[...draw.selected];
+    else descriptor.key=draw.selected[0];
+    return descriptor;
+  }
   function next(s,random=Math.random){
     if(s.champion)return null;
     s.schedule.pool=s.schedule.pool.filter(k=>!draws.RETIRED.includes(k));
     for(const [slot,draw] of Object.entries(s.draws||{}))if(draw.choices.some(k=>draws.RETIRED.includes(k)))delete s.draws[slot];
     const tag=s.mode==='tag'&&s.schedule.profile==='tag';
     const slot=s.phase+':'+s.division+':'+s.round+':'+s.history.length;
+    if(s.schedule.tournamentPool)return nextCatalog(s,random,'catalog:'+slot);
     if(s.scoring==='match-point'){
       // Save the actual draw for the round. Refreshing cannot reroll it.
       s.draws=s.draws||{};
@@ -86,8 +120,8 @@
     s.cut={stage,slots:remaining,kept:secured};s.phase='cutoff';s.active=tied;s.round=0;
     return {type:'cutoff',ids:[...tied],slots:remaining,stage};
   }
-  function triplePoints(teams,choices,assignments,gameScores){
-    if(!Array.isArray(choices)||choices.length!==3||new Set(choices).size!==3||choices.some(k=>!TAG_TENTH_CHOICES.includes(k)))throw Error('Invalid triple games');
+  function triplePoints(teams,choices,assignments,gameScores,allowed=TAG_TENTH_CHOICES){
+    if(!Array.isArray(choices)||choices.length!==3||new Set(choices).size!==3||choices.some(k=>!allowed.includes(k)))throw Error('Invalid triple games');
     const points={};for(const t of teams){t.members.forEach(id=>points[id]=0);const ids=assignments?.[t.id],scores=gameScores?.[t.id];
       if(!Array.isArray(ids)||ids.length!==3||ids.some(id=>!t.members.includes(id))||!Array.isArray(scores)||scores.length!==3||scores.some(v=>typeof v!=='number'||!Number.isFinite(v)||v<0||v>100))throw Error('Invalid triple assignment or score');
       ids.forEach((id,i)=>points[id]+=scores[i]*(i===2?1.5:1));
@@ -104,10 +138,10 @@
       if(descriptor.sequence!==scheduled.sequence||descriptor.key!==scheduled.key||
         descriptor.multiplier!==1||descriptor.forcedBomb||descriptor.winnerBonus||
         descriptor.active?.join('|')!==scheduled.active.join('|')||
-        descriptor.roulette?.join('|')!==scheduled.roulette.join('|'))throw Error('Invalid match point draw');
+        descriptor.roulette?.join('|')!==scheduled.roulette?.join('|'))throw Error('Invalid match point draw');
     }
     const triple=descriptor.key==='tripleChoice';
-    if(triple){if(s.mode!=='tag'||!(s.phase==='qualifier'||s.scoring==='rank'&&s.phase==='final')||s.round!==9)throw Error('Invalid triple round');const expected=triplePoints(s.active.map(id=>s.teams.find(t=>t.id===id)),descriptor.choices,descriptor.assignments,descriptor.gameScores);if(Object.keys(expected).some(id=>points[id]!==expected[id]))throw Error('Triple totals do not match games');}
+    if(triple){if(s.mode!=='tag'||!(s.phase==='qualifier'||s.scoring==='rank'&&s.phase==='final')||s.round!==9)throw Error('Invalid triple round');const expected=triplePoints(s.active.map(id=>s.teams.find(t=>t.id===id)),descriptor.choices,descriptor.assignments,descriptor.gameScores,s.schedule.tournamentPool||undefined);if(Object.keys(expected).some(id=>points[id]!==expected[id]))throw Error('Triple totals do not match games');}
     const round={},individual={};
     const best=descriptor.winnerBonus?Math.max(...s.active.flatMap(id=>s.teams.find(t=>t.id===id).members.map(p=>Number(points[p])))):null;
     for(const id of s.active){
@@ -120,7 +154,11 @@
       for(const [id,v] of Object.entries(earned))s.scores[id]=(s.scores[id]||0)+v;
       for(const [id,v] of Object.entries(individual))s.personal[id]=(s.personal[id]||0)+v;
     }
-    const record={...descriptor,rawPoints:{...points},points:individual,teamPoints:round,earned,rankDetails,totals:{...(['cutoff','championship'].includes(s.phase)?round:s.scores)},personal:{...(['cutoff','championship'].includes(s.phase)?individual:s.personal)},litBefore:beforeLit};s.history.push(record);if(descriptor.forcedBomb)s.bombQueue=Math.max(0,s.bombQueue-1);else s.round++;
+    const record={...descriptor,rawPoints:{...points},points:individual,teamPoints:round,earned,rankDetails,totals:{...(['cutoff','championship'].includes(s.phase)?round:s.scores)},personal:{...(['cutoff','championship'].includes(s.phase)?individual:s.personal)},litBefore:beforeLit};if(s.schedule.tournamentPool){
+      const keys=triple?descriptor.choices:descriptor.selections?Object.values(descriptor.selections):[descriptor.key];
+      for(const key of keys)if(s.schedule.tournamentPool.includes(key))started(s,key,descriptor);
+    }
+    s.history.push(record);if(descriptor.forcedBomb)s.bombQueue=Math.max(0,s.bombQueue-1);else s.round++;
     let event={type:'round',ids:[]};
     if(s.phase==='qualifier'&&s.round===10)event=cut(s,s.active,s.scores,s.mode==='king'?5:(s.directSlots||8),[],'qualifier');
     else if(s.phase==='repechage'&&s.round===3)event=cut(s,s.active,s.scores,s.revivalSlots||2,[],'repechage');
@@ -147,7 +185,7 @@
       const d=next(s,random),points={},selections={},representatives={},assignments={},gameScores={},teams=d.active.map(id=>s.teams.find(t=>t.id===id));
       if(d.key==='tripleChoice'){
         for(const t of teams){assignments[t.id]=d.choices.map(()=>pick(t.members,random));gameScores[t.id]=d.choices.map((key,i)=>score(key,players.find(p=>p.id===assignments[t.id][i]),random));}
-        Object.assign(points,triplePoints(teams,d.choices,assignments,gameScores));
+        Object.assign(points,triplePoints(teams,d.choices,assignments,gameScores,s.schedule.tournamentPool||undefined));
       }else for(const t of teams){const used=[];for(const [i,id] of t.members.entries()){
         let key=d.key;if(d.choices){const options=d.choices.filter(k=>!['individualChoice','pairedChoice'].includes(d.key)||!used.includes(k));key=d.key==='teamChoice'&&i?selections[t.members[0]]:pick(options.length?options:d.choices,random);used.push(key);selections[id]=key;}
         const selected=d.representative?i===(d.round-1)%t.members.length:t.members.length<=2||[0,1].some(j=>(d.round-1+j)%t.members.length===i);
@@ -170,7 +208,7 @@
     }while(finalStage?!s.champion:(s.phase==='cutoff'||s.phase===phase&&s.division===division));
     return {event:result.event,record:{...lastStage,active,summary:true,simulatedRounds:rounds}};
   }
-  const api={TAG_SIZES,RANK_POINTS,scoreBonus,TAG_TENTH_CHOICES,triplePoints,awardRounds,CARRYOVER,PAIR_ROULETTE,CATCHERS,TAG,DIVISIONS,program,create,next,ordered,submit,sample,canFastForward,fastForward};
+  const api={TAG_SIZES,RANK_POINTS,scoreBonus,TAG_TENTH_CHOICES,triplePoints,awardRounds,CARRYOVER,PAIR_ROULETTE,CATCHERS,TAG,DIVISIONS,program,create,next,started,playBucket,ordered,submit,sample,canFastForward,fastForward};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(root)root.MobPartyLeague=api;
 })(typeof window!=='undefined'?window:null);
