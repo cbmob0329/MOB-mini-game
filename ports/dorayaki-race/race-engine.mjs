@@ -1,4 +1,5 @@
-export const FINISH=10560, BASE=396, STEP=1/120, GRAVITY=1510;
+import "./score.js?v=dora-tune1";
+export const FINISH=10080, BASE=396, STEP=1/120, GRAVITY=1510;
 export const terrain=[
  [0,880,400,400],[880,1460,400,334],[1460,1780,334,334],[1780,2180,334,400],[2180,2440,400,400],
  [2700,3550,400,400],[3550,4070,400,433],[4070,4920,433,433],[4920,5280,433,374],[5280,5700,374,374],
@@ -10,7 +11,7 @@ export const floorAt=x=>{
  for(const [a,b,ya,yb] of terrain)if(x>=a&&x<=b)return ya+(yb-ya)*(x-a)/(b-a);
  return x<0?400:null;
 }
-export function speedAt(x){return 656+Math.min(134,134*Math.max(0,x)/FINISH)}
+export function speedAt(x){return 690+Math.min(141,141*Math.max(0,x)/FINISH)}
 export const pickupPositions=Object.freeze([
  [420,361],[738,361],[1110,336],[1620,295],[1930,315],
  [2440,276],[2780,347],[3210,274],[3495,177],
@@ -26,7 +27,7 @@ export const pickupPositions=Object.freeze([
  [7200,214],[7600,200],[7710,164],[7880,216],[8070,221],[8310,357],[8480,216],
  [8600,235],[8870,198],[9200,240],[9330,262],[9590,243],[9750,270],[9930,233],
  [10078,248],[10270,236],[10410,270]
-].map(Object.freeze));
+].map(([x,y])=>Object.freeze([x>9200?Math.round(9200+(x-9200)*(FINISH-9200)/(10560-9200)):x,y])));
 export function createRace(){
  return {x:0,y:400,vy:0,jumps:0,buffer:0,grace:0,grounded:true,time:0,phase:'run',land:0,count:0,pads:0,lastPad:-1,wing:0,picked:new Uint8Array(pickupPositions.length)};
 }
@@ -43,7 +44,7 @@ export function foodAt(i,s){
  return {x:wx+inbound,y:y+(i%3-1)*approach*72+Math.sin(s.time*8.2+i*2.2)*(5+approach*22)};
 }
 export function score(s){
- return Math.min(90,Math.round(2.5*s.count))+(s.phase==='clear'?10:0);
+ return globalThis.MobDoraRaceScore.calculate(s.count,s.phase==='clear');
 }
 export function tick(s,dt=STEP){
  if(s.phase!=='run'||!Number.isFinite(dt)||dt<=0)return [];

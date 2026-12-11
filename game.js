@@ -479,7 +479,7 @@ GAMES.push({no:184,key:'dendenHeadspin',title:'デンデンのヘッドスピン
 GAMES.push({no:185,key:'dendenRabbitEscape',title:'ワンハンドラビット・ビート',sub:'線を合わせて片手ジャンプ。成功するほど難しくなる。',legacy:307});
 GAMES.push(
   {no:186,key:'mobFoodFlash',title:'モブカフェ 動体視力',sub:'3秒連打でシャッターを開け、飛んでくる料理2品を見極める。解答は15秒。最高100点',legacy:308,sitePort:'food-flash'},
-  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース',sub:'タップで2段ジャンプ。どら焼き80個、1個2.5点（最大90点）＋ゴール10点',legacy:309,sitePort:'dorayaki-race'},
+  {no:187,key:'dendenDorayakiRace',title:'モブデンデンのどら焼きレース',sub:'タップで2段ジャンプ。どら焼き1個1.8点（最大90点）＋ゴール10点',legacy:309,sitePort:'dorayaki-race'},
   {no:188,key:'dendenMiniBoxing',title:'モブデンデン、ボクシングに挑戦',sub:'8秒間ミットをタップ。試合はオート進行。得点は試合後のスロットで発表！',legacy:310,sitePort:'boxing-challenge'}
 );
 const RETIRED_GAME_KEYS=new Set(GAMES.filter(g=>[18,19,21,23,25,28,39,42,48,50,51,53,55,59,60,63,65,67,68,70,72,78,81,82,92,147,150,159,160].includes(g.no)).map(g=>g.key));
@@ -17262,7 +17262,7 @@ function startSitePort(def,p,humanIndex,runId){
   if(!type)return;
   frame.title=def.title;
   frame.className='console-port-frame';
-  const portVersion=def.sitePort==='boxing-challenge'?'mitt-momentum':'mob-port1';
+  const portVersion=def.sitePort==='boxing-challenge'?'mitt-momentum':def.sitePort==='dorayaki-race'?'dora-tune1':'mob-port1';
   frame.src='./ports/'+def.sitePort+'/?v='+portVersion+'&mode=collection&round='+encodeURIComponent(round)+(window.MobPartyUI?.settings.sound===false?'&mute=1':'');
   let submitted=false;
   function off(){clearInterval(life);window.removeEventListener('message',receive);}
@@ -17284,9 +17284,10 @@ function startSitePort(def,p,humanIndex,runId){
       if(d.verdict!==match.key||d.duration!==match.duration)return;
       note=match.title+' ／ ミット '+d.hits.length+'回';
     }else{
-      if(!int(d.count,0,80)||!int(d.elapsed,1,20000)||typeof d.cleared!=='boolean')return;
-      expected=Math.min(90,Math.round(d.count*2.5))+(d.cleared?10:0);
-      note='どら焼き '+d.count+'/80個 ／ '+(d.cleared?'ゴール ＋10点':'コースアウト')+' ／ '+(d.elapsed/1000).toFixed(2)+'秒';
+      const scoring=window.MobDoraRaceScore;
+      if(!scoring||!int(d.count,0,scoring.total)||!int(d.elapsed,1,20000)||typeof d.cleared!=='boolean')return;
+      expected=scoring.calculate(d.count,d.cleared);
+      note='どら焼き '+d.count+'/'+scoring.total+'個 ／ '+(d.cleared?'ゴール ＋'+scoring.goal+'点':'コースアウト')+' ／ '+(d.elapsed/1000).toFixed(2)+'秒';
     }
     if(d.points!==expected)return;
     submitted=true;off();

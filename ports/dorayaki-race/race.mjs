@@ -3,7 +3,7 @@ import {feedback} from '../input-feedback.mjs?v=1';
 const params=new URLSearchParams(location.search),embedded=params.get('mode')==='collection'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('embedded');
 const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
-import {createRace, requestJump, tick, score, terrain, pads, pits, speedAt, floorAt, foodAt, pickupPositions, STEP, FINISH} from './race-engine.mjs';
+import {createRace, requestJump, tick, score, terrain, pads, pits, speedAt, floorAt, foodAt, pickupPositions, STEP, FINISH} from './race-engine.mjs?v=dora-tune1';
 const $=id=>document.getElementById(id), root=$('race'), canvas=$('track'), ctx=canvas.getContext('2d',{alpha:false});
 let W=900,H=506,baseX=198,view={scale:1,offset:0,dpr:1,height:506};
 function fit(){
@@ -143,7 +143,7 @@ function draw(t,dt){
 }
 function record(){
  const r={score:score(race),count:race.count,time:race.time,clear:race.phase==='clear'};
- try{const k='mob-dora-race-party-best-v2',old=JSON.parse(localStorage.getItem(k)||'null');
+ try{const k='mob-dora-race-party-best-tune1',old=JSON.parse(localStorage.getItem(k)||'null');
  if(!old||r.score>old.score||(r.score===old.score&&r.clear&&(!old.clear||r.time<old.time))){localStorage.setItem(k,JSON.stringify(r));return r;}
  return old;}catch{return r;}
 }
@@ -179,7 +179,7 @@ function result(){
  const best=record();
  $('result-title').textContent=race.phase==='clear'?'ゴール！':'コースアウト';
  $('score-view').textContent=score(race)+'点';$('food-view').textContent=race.count+' / '+pickupPositions.length;
- $('time-view').textContent=race.time.toFixed(2)+'秒';$('best').textContent='ベスト '+best.score+'点';
+ $('time-view').textContent=race.time.toFixed(2)+'秒';$('best').textContent='調整後ベスト '+best.score+'点';
  $('celebrate').hidden=true;$('controls').hidden=true;$('results').hidden=false;phase('result');$('retry').focus({preventScroll:true});
 }
 $('go').addEventListener('pointerdown',e=>{if(mode==='run'&&primaryJumpPointer(e)){e.preventDefault();jump(e)}});
